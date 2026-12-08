@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration | WorldConnect Inc. — Kinshasa, RDC</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Poppins"', 'sans-serif'],
+          },
+          colors: {
+            wc: {
+              navy: '#0B1F3A',
+              navyLight: '#132E53',
+              charcoal: '#111827',
+              slate: '#334155',
+              gold: '#D99B26',
+              goldLight: '#F3B844',
+              emerald: '#059669',
+              emeraldLight: '#10B981',
+              surface: '#F8FAFC',
+              border: '#E2E8F0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-wc-surface text-wc-charcoal antialiased min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- ÉCRAN DE CONNEXION SÉCURISÉ                                           -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="flex-1 flex items-center justify-center p-4 bg-wc-navy">
+    <div class="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl border border-white/10 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-wc-navy text-white flex items-center justify-center font-display font-bold text-2xl mx-auto shadow-md relative overflow-hidden">
+          WC
+          <span class="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-wc-gold via-wc-emeraldLight to-wc-gold"></span>
+        </div>
+        <h1 class="font-display font-bold text-2xl text-wc-navy pt-2">Espace Administration</h1>
+        <p class="text-xs text-slate-500">WorldConnect Inc. • Portail de gestion interne</p>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Code d'accès administrateur *</label>
+          <input
+            type="password"
+            id="admin-password"
+            required
+            placeholder="Entrez votre code d'accès"
+            class="w-full px-4 py-3 rounded-xl bg-wc-surface border border-slate-300 text-sm focus:outline-none focus:border-wc-navy"
+          />
+          <p class="text-[11px] text-slate-400 mt-1.5">Code par défaut : <strong class="text-wc-navy">WC2026</strong></p>
+        </div>
+
+        <div id="login-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          Code d'accès incorrect. Veuillez réessayer.
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-wc-navy hover:bg-wc-navyLight text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket text-wc-gold"></i>
+          <span>Accéder au tableau de bord</span>
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-slate-100 text-center">
+        <a href="index.html" class="text-xs font-semibold text-slate-500 hover:text-wc-navy transition inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i>
+          <span>Retourner au site public WorldConnect Inc.</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TABLEAU DE BORD ADMINISTRATEUR                                        -->
+  <!-- ===================================================================== -->
+  <div id="dashboard-screen" class="hidden flex-1 flex flex-col">
+    <!-- Barre Supérieure Admin -->
+    <header class="bg-wc-navy text-white border-b border-white/10 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center font-display font-bold text-white border border-white/15">
+            WC
+          </div>
+          <div>
+            <div class="font-display font-bold text-base leading-none">
+              WorldConnect <span class="text-wc-gold">Admin</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5 uppercase tracking-wider">Gestion des opérations • Kinshasa</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="index.html" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-globe text-wc-gold"></i>
+            <span class="hidden sm:inline">Voir le site public</span>
+          </a>
+          <button onclick="handleAdminLogout()" class="px-3.5 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-xs font-semibold text-red-200 transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-power-off"></i>
+            <span class="hidden sm:inline">Déconnexion</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1">
+      <!-- Indicateurs clés -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white rounded-2xl p-5 border border-wc-border shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-slate-400">Demandes totales</span>
+            <div class="w-9 h-9 rounded-lg bg-slate-100 text-wc-navy flex items-center justify-center">
+              <i class="fa-solid fa-inbox"></i>
+            </div>
+          </div>
+          <div id="stat-total-req" class="font-display font-bold text-2xl text-wc-navy mt-2">0</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-wc-border shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-slate-400">Nouvelles demandes</span>
+            <div class="w-9 h-9 rounded-lg bg-amber-50 text-wc-gold flex items-center justify-center">
+              <i class="fa-solid fa-bell"></i>
+            </div>
+          </div>
+          <div id="stat-new-req" class="font-display font-bold text-2xl text-wc-gold mt-2">0</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-wc-border shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-slate-400">Pôles actifs</span>
+            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-wc-emerald flex items-center justify-center">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+          </div>
+          <div id="stat-services" class="font-display font-bold text-2xl text-wc-emerald mt-2">6</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-wc-border shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-slate-400">Abonnés Newsletter</span>
+            <div class="w-9 h-9 rounded-lg bg-slate-100 text-wc-navy flex items-center justify-center">
+              <i class="fa-solid fa-envelope-circle-check"></i>
+            </div>
+          </div>
+          <div id="stat-subs" class="font-display font-bold text-2xl text-wc-navy mt-2">0</div>
+        </div>
+      </div>
+
+      <!-- Navigation par Onglets -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-wc-border pb-4">
+        <div class="flex flex-wrap gap-2">
+          <button id="tab-btn-inquiries" onclick="switchAdminTab('inquiries')" class="px-4 py-2.5 rounded-xl bg-wc-navy text-white text-xs font-bold transition">
+            Demandes de devis & Contact
+          </button>
+          <button id="tab-btn-services" onclick="switchAdminTab('services')" class="px-4 py-2.5 rounded-xl bg-white text-slate-600 hover:text-wc-navy border border-wc-border text-xs font-bold transition">
+            Catalogue des Services
+          </button>
+          <button id="tab-btn-newsletter" onclick="switchAdminTab('newsletter')" class="px-4 py-2.5 rounded-xl bg-white text-slate-600 hover:text-wc-navy border border-wc-border text-xs font-bold transition">
+            Abonnés Newsletter
+          </button>
+          <button id="tab-btn-settings" onclick="switchAdminTab('settings')" class="px-4 py-2.5 rounded-xl bg-white text-slate-600 hover:text-wc-navy border border-wc-border text-xs font-bold transition">
+            Paramètres & Sécurité
+          </button>
+        </div>
+
+        <button onclick="exportInquiriesCSV()" class="px-4 py-2.5 rounded-xl bg-wc-emerald hover:bg-emerald-700 text-white text-xs font-bold transition inline-flex items-center gap-2">
+          <i class="fa-solid fa-file-csv"></i>
+          <span>Exporter les demandes (CSV)</span>
+        </button>
+      </div>
+
+      <!-- ONGLET 1 : DEMANDES DE DEVIS -->
+      <section id="tab-inquiries" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-wc-border shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-lg text-wc-navy">Demandes reçues depuis le portail</h2>
+              <p class="text-xs text-slate-500">Suivez le traitement des demandes clients et répondez directement par courriel.</p>
+            </div>
+            <button onclick="seedSampleInquiry()" class="px-3.5 py-2 rounded-lg bg-wc-surface hover:bg-slate-200 text-wc-navy border border-wc-border text-xs font-semibold transition">
+              + Ajouter une demande test
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-wc-surface border-b border-wc-border text-[11px] font-bold uppercase text-slate-500">
+                  <th class="py-3.5 px-4">Date</th>
+                  <th class="py-3.5 px-4">Client / Société</th>
+                  <th class="py-3.5 px-4">Département</th>
+                  <th class="py-3.5 px-4">Détails</th>
+                  <th class="py-3.5 px-4">Statut</th>
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-inquiries-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONGLET 2 : GESTION DES SERVICES -->
+      <section id="tab-services" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Formulaire Ajout Service -->
+          <div class="lg:col-span-5">
+            <form onsubmit="handleAddService(event)" class="bg-white rounded-2xl p-6 border border-wc-border shadow-sm space-y-4">
+              <h3 class="font-display font-bold text-lg text-wc-navy">Ajouter un pôle / service</h3>
+              <p class="text-xs text-slate-500">Ce service apparaîtra immédiatement sur le site public (`index.html`).</p>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Catégorie (Tag) *</label>
+                <input type="text" id="srv-new-tag" required placeholder="Ex: CONSEIL & STRATÉGIE" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-wc-navy" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Titre du service *</label>
+                <input type="text" id="srv-new-title" required placeholder="Ex: WorldConnect Audit & Conseil" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-wc-navy" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Secteur associé *</label>
+                <select id="srv-new-sector" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-wc-navy">
+                  <option value="PME & Startups">PME & Startups</option>
+                  <option value="Éducation & Capital Humain">Éducation & Capital Humain</option>
+                  <option value="Transport, Fret & Mobilité">Transport, Fret & Mobilité</option>
+                  <option value="Commerce & Distribution B2B">Commerce & Distribution B2B</option>
+                  <option value="Finance, Conformité & KYC">Finance, Conformité & KYC</option>
+                  <option value="ONG & Organisations Internationales">ONG & Organisations Internationales</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Description courte *</label>
+                <textarea id="srv-new-desc" rows="3" required placeholder="Présentation synthétique du service..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-wc-navy"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-wc-navy hover:bg-wc-navyLight text-white font-bold text-sm transition">
+                Publier le service
+              </button>
+            </form>
+          </div>
+
+          <!-- Liste des Services Actifs -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-white rounded-2xl p-6 border border-wc-border shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-lg text-wc-navy">Pôles publiés sur le site</h3>
+                <button onclick="resetDefaultServices()" class="text-xs font-semibold text-slate-500 hover:text-wc-navy underline">
+                  Réinitialiser les 6 pôles par défaut
+                </button>
+              </div>
+              <div id="admin-services-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONGLET 3 : NEWSLETTER -->
+      <section id="tab-newsletter" class="hidden">
+        <div class="bg-white rounded-2xl p-6 border border-wc-border shadow-sm space-y-4">
+          <h2 class="font-display font-bold text-lg text-wc-navy">Inscrits à la lettre d'information</h2>
+          <div id="admin-newsletter-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- ONGLET 4 : PARAMÈTRES -->
+      <section id="tab-settings" class="hidden">
+        <div class="bg-white rounded-2xl p-6 border border-wc-border shadow-sm max-w-lg space-y-4">
+          <h2 class="font-display font-bold text-lg text-wc-navy">Modifier le code d'accès administrateur</h2>
+          <form onsubmit="handleUpdatePassword(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Nouveau code d'accès *</label>
+              <input type="text" id="new-admin-pass" required minlength="4" placeholder="Ex: WC2026PRO" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-wc-navy" />
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-wc-navy hover:bg-wc-navyLight text-white font-bold text-xs transition">
+              Enregistrer le nouveau code
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-wc-navy text-white px-5 py-3.5 rounded-xl shadow-2xl border-l-4 border-wc-gold text-sm font-medium">
+    <i class="fa-solid fa-circle-check text-wc-emeraldLight"></i>
+    <span id="toast-message">Action effectuée.</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIQUE JAVASCRIPT DE L'ADMINISTRATION                                -->
+  <!-- ===================================================================== -->
+  <script>
+    const DEFAULT_SERVICES_DATA = [
+      {
+        id: "academy",
+        tag: "FORMATION & CAPITAL HUMAIN",
+        title: "WorldConnect Academy",
+        icon: "fa-graduation-cap",
+        image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80",
+        sectors: ["Éducation & Capital Humain", "PME & Startups", "ONG & Organisations Internationales"],
+        shortDesc: "Formations certifiantes en anglais (tous niveaux et âges), informatique, bureautique avancée et design graphique.",
+        fullDesc: "WorldConnect Academy prépare les étudiants, cadres et entreprises de la RDC aux standards internationaux grâce à des cours interactifs en présentiel et en ligne.",
+        features: [
+          "Langue Anglaise : niveaux Débutant, Intermédiaire, Avancé et Anglais des Affaires (tous âges).",
+          "Informatique & Bureautique : maîtrise des suites bureautiques et outils collaboratifs cloud.",
+          "Design Graphique : création visuelle professionnelle, identité de marque et supports print.",
+          "Programmes sur mesure en intra-entreprise avec évaluation et certification."
+        ]
+      },
+      {
+        id: "callcenter",
+        tag: "RELATION CLIENT & SUPPORT IT",
+        title: "WorldConnect Call Center & Support IT",
+        icon: "fa-headset",
+        image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80",
+        sectors: ["PME & Startups", "Commerce & Distribution B2B", "ONG & Organisations Internationales"],
+        shortDesc: "Centre d'appels bilingue (FR/EN), assistance technique à distance et gestion de la relation client digitale.",
+        fullDesc: "Externalisez votre service client et votre support technique auprès d'une équipe bilingue dédiée, formée aux outils CRM modernes pour garantir une disponibilité continue.",
+        features: [
+          "Appels entrants & sortants : accueil téléphonique bilingue Français / Anglais et téléprospection.",
+          "Assistance technique & Support IT : dépannage logiciel à distance et gestion des tickets incidents.",
+          "Relation client digitale : réponses rapides sur vos canaux e-mail, chat web et réseaux sociaux.",
+          "Reporting analytique hebdomadaire sur les indicateurs de qualité de service."
+        ]
+      },
+      {
+        id: "travel",
+        tag: "MOBILITÉ & LOGISTIQUE",
+        title: "WorldConnect Travel & Logistics",
+        icon: "fa-plane-departure",
+        image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80",
+        sectors: ["Transport, Fret & Mobilité", "ONG & Organisations Internationales", "Commerce & Distribution B2B"],
+        shortDesc: "Billetterie aérienne, réservations d'hôtels, assistance visa, fret national/international, livraison de colis et déménagement.",
+        fullDesc: "Un guichet logistique complet pour fluidifier les déplacements d'affaires et l'acheminement sécurisé de vos marchandises à Kinshasa, en province et à l'international.",
+        features: [
+          "Billetterie & Voyages : émission de billets d'avion nationaux et internationaux aux meilleurs tarifs.",
+          "Hôtellerie & Assistance Visa : réservation d'hébergements et montage complet de dossiers visa.",
+          "Fret National & International : transport aérien et maritime de marchandises avec suivi.",
+          "Livraison de colis & Déménagement : messagerie express urbaine et déménagement résidentiel ou bureaux."
+        ]
+      },
+      {
+        id: "digital",
+        tag: "INGÉNIERIE WEB & CLOUD",
+        title: "WorldConnect Digital & Web",
+        icon: "fa-laptop-code",
+        image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80",
+        sectors: ["Commerce & Distribution B2B", "PME & Startups", "Éducation & Capital Humain"],
+        shortDesc: "Création de sites web et portails numériques, hébergement web haute disponibilité, gestion de serveurs cloud et mise en réseau B2B.",
+        fullDesc: "Bâtissez une présence numérique robuste et sécurisée grâce à nos ingénieurs web et administrateurs cloud dédiés à la croissance digitale des organisations.",
+        features: [
+          "Création de sites web & portails : sites vitrines institutionnels, plateformes e-commerce et applications web.",
+          "Hébergement Web & Noms de Domaine : enregistrement de domaines, certificats SSL et hébergement rapide.",
+          "Gestion de Serveurs Cloud : déploiement, sauvegarde automatisée, sécurité et maintenance.",
+          "Mise en réseau B2B : connexion stratégique entre acheteurs, fournisseurs et partenaires."
+        ]
+      },
+      {
+        id: "finance",
+        tag: "CONSEIL, PAIE & TRADUCTION",
+        title: "Services aux Entreprises & Administration",
+        icon: "fa-file-invoice-dollar",
+        image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=80",
+        sectors: ["Finance, Conformité & KYC", "PME & Startups", "ONG & Organisations Internationales"],
+        shortDesc: "Gestion externalisée de la paie, conseil administratif, traduction officielle et interprétation professionnelle.",
+        fullDesc: "Allégez vos tâches administratives et sécurisez vos échanges internationaux grâce à nos experts en gestion salariale, conformité et linguistique.",
+        features: [
+          "Gestion de la Paie : calcul des salaires, édition des bulletins de paie et suivi des obligations sociales.",
+          "Conseil Administratif : structuration organisationnelle, rédaction de procédures et conformité.",
+          "Traduction Professionnelle : traduction certifiée de contrats, rapports financiers et documents (FR/EN).",
+          "Interprétation : interprétation consécutive ou simultanée lors de conférences et réunions d'affaires."
+        ]
+      },
+      {
+        id: "sponsoring",
+        tag: "FINANCEMENT & CROISSANCE PME",
+        title: "Sponsoring & Accompagnement Financier PME",
+        icon: "fa-hand-holding-dollar",
+        image: "https://images.unsplash.com/photo-1553729459-efe14ef6055d?auto=format&fit=crop&w=900&q=80",
+        sectors: ["PME & Startups", "Finance, Conformité & KYC", "Commerce & Distribution B2B"],
+        shortDesc: "Sponsoring de projets porteurs, structuration financière, montage de business plans et accompagnement stratégique des PME.",
+        fullDesc: "Nous aidons les entrepreneurs et petites et moyennes entreprises à franchir un cap décisif en structurant leur modèle économique et en mobilisant des ressources.",
+        features: [
+          "Sponsoring & Appui aux PME : sélection et soutien opérationnel ou financier de projets à fort impact.",
+          "Structuration Financière & KYC : mise en conformité des dossiers bancaires et états financiers prévisionnels.",
+          "Élaboration de Business Plans : études de faisabilité, modélisation financière et dossiers investisseurs.",
+          "Mentorat & Suivi de Croissance : pilotage trimestriel des objectifs commerciaux et opérationnels."
+        ]
+      }
+    ];
+
+    function getAdminCode() {
+      return localStorage.getItem("wc_admin_code") || "WC2026";
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById("admin-password").value.trim();
+      const errBox = document.getElementById("login-error");
+      if (input === getAdminCode()) {
+        sessionStorage.setItem("wc_admin_auth", "1");
+        errBox.classList.add("hidden");
+        showDashboard();
+      } else {
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function handleAdminLogout() {
+      sessionStorage.removeItem("wc_admin_auth");
+      document.getElementById("dashboard-screen").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("admin-password").value = "";
+    }
+
+    function showDashboard() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("dashboard-screen").classList.remove("hidden");
+      refreshAdminData();
+    }
+
+    function switchAdminTab(tabName) {
+      const tabs = ["inquiries", "services", "newsletter", "settings"];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className =
+          t === tabName
+            ? "px-4 py-2.5 rounded-xl bg-wc-navy text-white text-xs font-bold transition"
+            : "px-4 py-2.5 rounded-xl bg-white text-slate-600 hover:text-wc-navy border border-wc-border text-xs font-bold transition";
+      });
+    }
+
+    function getServicesCatalog() {
+      try {
+        const stored = localStorage.getItem("wc_services_catalog");
+        if (stored) return JSON.parse(stored);
+      } catch (e) {}
+      localStorage.setItem("wc_services_catalog", JSON.stringify(DEFAULT_SERVICES_DATA));
+      return DEFAULT_SERVICES_DATA;
+    }
+
+    function refreshAdminData() {
+      const inquiries = JSON.parse(localStorage.getItem("wc_admin_inquiries") || "[]");
+      const services = getServicesCatalog();
+      const subs = JSON.parse(localStorage.getItem("wc_admin_newsletter") || "[]");
+
+      document.getElementById("stat-total-req").textContent = inquiries.length;
+      document.getElementById("stat-new-req").textContent = inquiries.filter(i => i.status === "Nouveau").length;
+      document.getElementById("stat-services").textContent = services.length;
+      document.getElementById("stat-subs").textContent = subs.length;
+
+      // Table des demandes
+      const tbody = document.getElementById("admin-inquiries-tbody");
+      if (!inquiries.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Aucune demande enregistrée pour le moment.</td></tr>`;
+      } else {
+        tbody.innerHTML = inquiries
+          .map((item, idx) => {
+            const badgeColor =
+              item.status === "Nouveau"
+                ? "bg-amber-100 text-amber-800"
+                : item.status === "En cours"
+                ? "bg-blue-100 text-blue-800"
+                : "bg-emerald-100 text-emerald-800";
+            return `
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">${item.date}</td>
+                <td class="py-3.5 px-4">
+                  <div class="font-bold text-wc-navy text-xs sm:text-sm">${item.name}</div>
+                  <div class="text-xs text-slate-500">${item.email || "Non précisé"}</div>
+                </td>
+                <td class="py-3.5 px-4 text-xs font-semibold text-slate-700">${item.dept}</td>
+                <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs truncate" title="${item.details}">${item.details}</td>
+                <td class="py-3.5 px-4">
+                  <select onchange="updateInquiryStatus(${idx}, this.value)" class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeColor} focus:outline-none">
+                    <option value="Nouveau" ${item.status === "Nouveau" ? "selected" : ""}>Nouveau</option>
+                    <option value="En cours" ${item.status === "En cours" ? "selected" : ""}>En cours</option>
+                    <option value="Traité" ${item.status === "Traité" ? "selected" : ""}>Traité</option>
+                  </select>
+                </td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+                  ${
+                    item.email
+                      ? `<a href="mailto:${item.email}?subject=${encodeURIComponent("Réponse WorldConnect Inc. - " + item.dept)}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-wc-navy text-wc-gold hover:bg-wc-navyLight transition" title="Répondre par e-mail"><i class="fa-solid fa-reply text-xs"></i></a>`
+                      : ""
+                  }
+                  <button onclick="deleteInquiry(${idx})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition" title="Supprimer">
+                    <i class="fa-solid fa-trash text-xs"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      // Liste des services
+      const srvList = document.getElementById("admin-services-list");
+      srvList.innerHTML = services
+        .map(
+          (s, idx) => `
+          <div class="p-4 rounded-xl bg-wc-surface border border-wc-border flex items-start justify-between gap-4">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-wc-emerald">${s.tag}</span>
+              <div class="font-display font-bold text-sm text-wc-navy">${s.title}</div>
+              <p class="text-xs text-slate-600 mt-1">${s.shortDesc}</p>
+            </div>
+            <button onclick="deleteService(${idx})" class="px-3 py-1.5 rounded-lg bg-white hover:bg-red-50 text-red-600 border border-slate-200 text-xs font-semibold transition shrink-0">
+              Retirer
+            </button>
+          </div>
+        `
+        )
+        .join("");
+
+      // Liste Newsletter
+      const subContainer = document.getElementById("admin-newsletter-list");
+      if (!subs.length) {
+        subContainer.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Aucun abonné enregistré.</div>`;
+      } else {
+        subContainer.innerHTML = subs
+          .map(
+            (sub, idx) => `
+            <div class="py-3 flex items-center justify-between text-sm">
+              <div>
+                <span class="font-semibold text-wc-navy">${sub.email}</span>
+                <span class="text-xs text-slate-400 ml-3">Inscrit le ${sub.date}</span>
+              </div>
+              <button onclick="deleteSubscriber(${idx})" class="text-xs text-red-600 hover:underline">Supprimer</button>
+            </div>
+          `
+          )
+          .join("");
+      }
+    }
+
+    function updateInquiryStatus(index, newStatus) {
+      const inquiries = JSON.parse(localStorage.getItem("wc_admin_inquiries") || "[]");
+      if (inquiries[index]) {
+        inquiries[index].status = newStatus;
+        localStorage.setItem("wc_admin_inquiries", JSON.stringify(inquiries));
+        refreshAdminData();
+        showToast("Statut mis à jour.");
+      }
+    }
+
+    function deleteInquiry(index) {
+      const inquiries = JSON.parse(localStorage.getItem("wc_admin_inquiries") || "[]");
+      inquiries.splice(index, 1);
+      localStorage.setItem("wc_admin_inquiries", JSON.stringify(inquiries));
+      refreshAdminData();
+      showToast("Demande supprimée.");
+    }
+
+    function seedSampleInquiry() {
+      const inquiries = JSON.parse(localStorage.getItem("wc_admin_inquiries") || "[]");
+      inquiries.unshift({
+        id: "REQ-" + Date.now(),
+        name: "Entreprise Horizon SARL",
+        email: "direction@horizon-rdc.com",
+        profile: "Entreprise / PME",
+        dept: "WorldConnect Academy (Anglais, IT, Design)",
+        details: "Demande de formation en anglais des affaires pour une équipe de 8 collaborateurs.",
+        status: "Nouveau",
+        date: new Date().toLocaleString("fr-FR")
+      });
+      localStorage.setItem("wc_admin_inquiries", JSON.stringify(inquiries));
+      refreshAdminData();
+      showToast("Demande de démonstration ajoutée.");
+    }
+
+    function handleAddService(e) {
+      e.preventDefault();
+      const tag = document.getElementById("srv-new-tag").value.trim().toUpperCase();
+      const title = document.getElementById("srv-new-title").value.trim();
+      const sector = document.getElementById("srv-new-sector").value;
+      const desc = document.getElementById("srv-new-desc").value.trim();
+
+      const services = getServicesCatalog();
+      services.push({
+        id: "srv-" + Date.now(),
+        tag,
+        title,
+        icon: "fa-briefcase",
+        image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80",
+        sectors: [sector],
+        shortDesc: desc,
+        fullDesc: desc,
+        features: [desc]
+      });
+      localStorage.setItem("wc_services_catalog", JSON.stringify(services));
+      e.target.reset();
+      refreshAdminData();
+      showToast("Nouveau service publié sur le site !");
+    }
+
+    function deleteService(index) {
+      const services = getServicesCatalog();
+      if (services.length <= 1) {
+        showToast("Au moins un service doit rester actif.");
+        return;
+      }
+      services.splice(index, 1);
+      localStorage.setItem("wc_services_catalog", JSON.stringify(services));
+      refreshAdminData();
+      showToast("Service retiré du catalogue.");
+    }
+
+    function resetDefaultServices() {
+      localStorage.setItem("wc_services_catalog", JSON.stringify(DEFAULT_SERVICES_DATA));
+      refreshAdminData();
+      showToast("Catalogue restauré aux 6 pôles initiaux.");
+    }
+
+    function deleteSubscriber(index) {
+      const subs = JSON.parse(localStorage.getItem("wc_admin_newsletter") || "[]");
+      subs.splice(index, 1);
+      localStorage.setItem("wc_admin_newsletter", JSON.stringify(subs));
+      refreshAdminData();
+      showToast("Abonné supprimé.");
+    }
+
+    function handleUpdatePassword(e) {
+      e.preventDefault();
+      const val = document.getElementById("new-admin-pass").value.trim();
+      if (val.length >= 4) {
+        localStorage.setItem("wc_admin_code", val);
+        document.getElementById("new-admin-pass").value = "";
+        showToast("Code d'accès administrateur mis à jour !");
+      }
+    }
+
+    function exportInquiriesCSV() {
+      const inquiries = JSON.parse(localStorage.getItem("wc_admin_inquiries") || "[]");
+      if (!inquiries.length) {
+        showToast("Aucune demande à exporter.");
+        return;
+      }
+      const headers = ["Date", "Nom", "Email", "Profil", "Departement", "Statut", "Details"];
+      const rows = inquiries.map(i =>
+        [i.date, i.name, i.email, i.profile, i.dept, i.status, i.details]
+          .map(v => `"${String(v || "").replace(/"/g, '""')}"`)
+          .join(",")
+      );
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "worldconnect_demandes.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Fichier CSV téléchargé.");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-message").textContent = msg;
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+      }, 3200);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (sessionStorage.getItem("wc_admin_auth") === "1") {
+        showDashboard();
+      }
+    });
+  </script>
+</body>
+</html>
