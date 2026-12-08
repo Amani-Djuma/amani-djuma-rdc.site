@@ -1,622 +1,1604 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WORLDCONNECT — Dashboard Exécutif, Contrats Universels, Facturation & Décaissements</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <style>
-        @media print {
-            body * { visibility: hidden; }
-            #print-modal-zone, #print-modal-zone * { visibility: visible; }
-            #print-modal-zone { position: fixed; inset: 0; background: white; color: black; padding: 28px; z-index: 9999; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorldConnect Inc. | Conseil, Technologie, Formation & Logistique — Kinshasa, RDC</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Poppins"', 'sans-serif'],
+          },
+          colors: {
+            wc: {
+              navy: '#0B1F3A',
+              navyLight: '#132E53',
+              charcoal: '#111827',
+              slate: '#334155',
+              gold: '#D99B26',
+              goldLight: '#F3B844',
+              emerald: '#059669',
+              emeraldLight: '#10B981',
+              surface: '#F8FAFC',
+              border: '#E2E8F0',
+            }
+          }
         }
-    </style>
+      }
+    };
+  </script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+<body class="bg-white text-wc-charcoal antialiased selection:bg-wc-navy selection:text-white">
 
-    <!-- ACCÈS DIRECT AU DASHBOARD (PAS DE CONNEXION À L'ACCUEIL) -->
-    <div id="main-dashboard">
-        <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 sm:px-6 py-3.5 sticky top-0 z-30">
-            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-400 to-indigo-500 flex items-center justify-center font-black text-slate-950 text-lg">WC</div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="font-extrabold text-sm sm:text-base text-white">WORLDCONNECT — Cockpit Exécutif</h1>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-700">ACCÈS DIRECT</span>
-                        </div>
-                        <p class="text-[11px] text-cyan-400 font-medium">Gestion Unifiée : Contrats Universels, Salaires, Services & Facturation</p>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="exportAllExcel()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow">
-                        <i class="ph-bold ph-microsoft-excel-logo text-base"></i> Exporter Tout (.XLSX)
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
-            <!-- BANDEAU KPI EXÉCUTIFS -->
-            <section class="bg-gradient-to-r from-slate-900 via-indigo-950/60 to-slate-900 border border-indigo-800/60 rounded-3xl p-5 shadow-xl space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-sm sm:text-base font-extrabold text-white uppercase tracking-wide flex items-center gap-2">
-                            <i class="ph-fill ph-crown text-amber-400"></i> Situation Financière & Trésorerie en Temps Réel
-                        </h2>
-                        <p class="text-xs text-slate-400">Synthèse consolidée : Chiffre d'affaires facturé, décaissements salaires, autres services et bénéfice distribuable.</p>
-                    </div>
-                    <div class="flex items-center gap-2 text-xs">
-                        <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 flex items-center gap-1.5">
-                            <span class="text-slate-400">1$ =</span>
-                            <input type="number" id="cfg-cdf" value="2850" oninput="recalc()" class="w-16 bg-transparent font-mono font-bold text-cyan-400 focus:outline-none">
-                            <span class="text-slate-400">FC</span>
-                        </div>
-                        <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 flex items-center gap-1.5">
-                            <span class="text-slate-400">TVA:</span>
-                            <input type="number" id="cfg-tva" value="16" oninput="recalc()" class="w-10 bg-transparent font-mono font-bold text-cyan-400 focus:outline-none">
-                            <span class="text-slate-400">%</span>
-                        </div>
-                        <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 flex items-center gap-1.5">
-                            <span class="text-slate-400">Réserve:</span>
-                            <input type="number" id="cfg-res" value="10" oninput="recalc()" class="w-10 bg-transparent font-mono font-bold text-amber-400 focus:outline-none">
-                            <span class="text-slate-400">%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                    <div class="bg-slate-950/90 p-3.5 rounded-2xl border border-slate-800">
-                        <span class="text-[10px] font-bold uppercase text-slate-400">CA Facturé Multi-Services</span>
-                        <p id="kpi-ca" class="text-lg font-extrabold text-white mt-1">$0</p>
-                        <p id="kpi-ca-fc" class="text-[10px] font-mono text-slate-400">0 FC</p>
-                    </div>
-                    <div class="bg-slate-950/90 p-3.5 rounded-2xl border border-emerald-900/60">
-                        <span class="text-[10px] font-bold uppercase text-emerald-400">Cash Réel Encaissé</span>
-                        <p id="kpi-paid" class="text-lg font-extrabold text-emerald-400 mt-1">$0</p>
-                        <p id="kpi-due" class="text-[10px] font-mono text-amber-400">Créances: $0</p>
-                    </div>
-                    <div class="bg-slate-950/90 p-3.5 rounded-2xl border border-rose-900/60">
-                        <span class="text-[10px] font-bold uppercase text-rose-400">Décaissements Salaires</span>
-                        <p id="kpi-sal" class="text-lg font-extrabold text-rose-400 mt-1">$0</p>
-                        <p class="text-[10px] text-slate-400">Paie & Primes</p>
-                    </div>
-                    <div class="bg-slate-950/90 p-3.5 rounded-2xl border border-orange-900/60">
-                        <span class="text-[10px] font-bold uppercase text-orange-400">Décaissements Services</span>
-                        <p id="kpi-srv" class="text-lg font-extrabold text-orange-400 mt-1">$0</p>
-                        <p class="text-[10px] text-slate-400">Loyer, IT, Prestataires</p>
-                    </div>
-                    <div class="bg-slate-950/90 p-3.5 rounded-2xl border border-slate-800">
-                        <span class="text-[10px] font-bold uppercase text-amber-400">Réserve Société</span>
-                        <p id="kpi-res" class="text-lg font-extrabold text-amber-300 mt-1">$0</p>
-                        <p class="text-[10px] text-slate-400">Fonds protégé</p>
-                    </div>
-                    <div class="bg-gradient-to-br from-emerald-600 to-teal-800 p-3.5 rounded-2xl border border-emerald-400 shadow-lg">
-                        <span class="text-[10px] font-bold uppercase text-emerald-100">Bénéfice Net Associés</span>
-                        <p id="kpi-net" class="text-lg font-black text-white mt-1">$0</p>
-                        <p id="kpi-net-fc" class="text-[10px] font-mono text-emerald-100">0 FC</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- MODULE 1 : CONTRATS UNIVERSELS (POUR TOUT LE MONDE) -->
-            <section class="bg-slate-900 rounded-3xl border border-slate-800 p-5 sm:p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                            <i class="ph-fill ph-users-three text-cyan-400"></i> 1. Contrats Universels (Pour Tout le Monde : Salariés, Associés, Prestataires, Formateurs)
-                        </h2>
-                        <p class="text-xs text-slate-400">Gérez les contrats de toute l'équipe. Chaque contrat dispose d'un accès Word (.doc) pour modifier et PDF pour enregistrer ou envoyer.</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span id="badge-pct-total" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300">Total Parts : 100%</span>
-                        <button onclick="addPartner()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl">+ Nouveau Collaborateur / Contrat</button>
-                    </div>
-                </div>
-
-                <div id="partners-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-            </section>
-
-            <!-- MODULE 2 : FACTURATION MULTI-SERVICES -->
-            <section class="bg-slate-900 rounded-3xl border border-slate-800 p-5 sm:p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                            <i class="ph-fill ph-receipt text-emerald-400"></i> 2. Facturation Multi-Services (Call Center, Academy, IT, Consulting, Livraison)
-                        </h2>
-                        <p class="text-xs text-slate-400">Facturez tous les services et suivez les encaissements avec reçus PDF officiels.</p>
-                    </div>
-                </div>
-
-                <form onsubmit="addServiceInvoice(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 text-xs bg-slate-950 p-4 rounded-2xl border border-slate-800">
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Client *</label>
-                        <input type="text" id="inv-client" required placeholder="Nom du client" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-semibold">
-                    </div>
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Service *</label>
-                        <select id="inv-service" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-cyan-300 font-bold">
-                            <option value="Call Center B2B">Call Center B2B</option>
-                            <option value="Développement Web & IT">Développement Web & IT</option>
-                            <option value="WorldConnect Academy">WorldConnect Academy</option>
-                            <option value="Consulting & Audit">Consulting & Audit</option>
-                            <option value="Livraison & Logistique">Livraison & Logistique</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Prestation *</label>
-                        <input type="text" id="inv-desc" required placeholder="Détail..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
-                    </div>
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Qté</label>
-                        <input type="number" id="inv-qty" value="1" min="1" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 font-mono text-white">
-                    </div>
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Prix Unit. ($)</label>
-                        <input type="number" id="inv-pu" value="500" step="0.01" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 font-mono text-cyan-400 font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Statut</label>
-                        <select id="inv-status" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-semibold">
-                            <option value="Payée">Payée</option>
-                            <option value="Paiement Partiel">Paiement Partiel</option>
-                            <option value="En attente">En attente</option>
-                        </select>
-                    </div>
-                    <div class="flex items-end">
-                        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2 px-3 rounded-xl">+ Facturer</button>
-                    </div>
-                </form>
-
-                <div class="overflow-x-auto rounded-2xl border border-slate-800">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead>
-                            <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px] bg-slate-950">
-                                <th class="py-2.5 px-3">N° Facture</th>
-                                <th class="py-2.5 px-3">Client</th>
-                                <th class="py-2.5 px-3">Service</th>
-                                <th class="py-2.5 px-3">Prestation</th>
-                                <th class="py-2.5 px-3">Total TTC ($)</th>
-                                <th class="py-2.5 px-3">Encaissé ($)</th>
-                                <th class="py-2.5 px-3">Statut</th>
-                                <th class="py-2.5 px-3 text-right">Reçu PDF</th>
-                            </tr>
-                        </thead>
-                        <tbody id="invoices-tbody" class="divide-y divide-slate-800"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- MODULE 3 : DÉCAISSEMENTS SALAIRES & AUTRES SERVICES -->
-            <section class="bg-slate-900 rounded-3xl border border-slate-800 p-5 sm:p-6 space-y-4">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                            <i class="ph-fill ph-money text-rose-400"></i> 3. Décaissements de Salaires & Autres Services
-                        </h2>
-                        <p class="text-xs text-slate-400">Enregistrez les décaissements de salaires du personnel et les autres charges de services (loyer, fibre, prestataires).</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <select id="filter-dec-type" onchange="recalc()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold">
-                            <option value="ALL">Tous décaissements</option>
-                            <option value="Salaire & Paie">Salaires & Paie</option>
-                            <option value="Autre Service Externe">Autres Services</option>
-                        </select>
-                        <button onclick="exportDisbursementsExcel()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-                            <i class="ph-bold ph-file-xls"></i> Exporter Décaissements
-                        </button>
-                    </div>
-                </div>
-
-                <form onsubmit="addDisbursement(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs bg-slate-950 p-4 rounded-2xl border border-slate-800">
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Type *</label>
-                        <select id="dec-type" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-rose-300 font-bold">
-                            <option value="Salaire & Paie">Salaire & Paie</option>
-                            <option value="Autre Service Externe">Autre Service Externe</option>
-                            <option value="Loyer & Bureaux">Loyer & Bureaux</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Bénéficiaire *</label>
-                        <input type="text" id="dec-ben" required placeholder="Nom bénéficiaire..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
-                    </div>
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Motif *</label>
-                        <input type="text" id="dec-motif" required placeholder="Motif..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
-                    </div>
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Montant ($) *</label>
-                        <input type="number" id="dec-amount" required step="0.01" min="1" placeholder="450" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 font-mono font-bold text-rose-400">
-                    </div>
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Statut</label>
-                        <select id="dec-status" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-semibold">
-                            <option value="Payé">Payé</option>
-                            <option value="Approuvé">Approuvé</option>
-                        </select>
-                    </div>
-                    <div class="flex items-end">
-                        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-extrabold py-2 px-3 rounded-xl">+ Décaisser</button>
-                    </div>
-                </form>
-
-                <div class="overflow-x-auto rounded-2xl border border-slate-800">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead>
-                            <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px] bg-slate-950">
-                                <th class="py-2.5 px-3">Réf</th>
-                                <th class="py-2.5 px-3">Date</th>
-                                <th class="py-2.5 px-3">Type</th>
-                                <th class="py-2.5 px-3">Bénéficiaire</th>
-                                <th class="py-2.5 px-3">Motif</th>
-                                <th class="py-2.5 px-3">Montant ($)</th>
-                                <th class="py-2.5 px-3">Montant (FC)</th>
-                                <th class="py-2.5 px-3">Statut</th>
-                                <th class="py-2.5 px-3 text-right">Bon PDF</th>
-                            </tr>
-                        </thead>
-                        <tbody id="disbursements-tbody" class="divide-y divide-slate-800"></tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
+  <!-- ===================================================================== -->
+  <!-- 1. BARRE UTILITAIRE & NAVIGATION PRINCIPALE UNIFORME                  -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-white border-b border-wc-border shadow-sm">
+    <!-- Barre supérieure -->
+    <div class="bg-wc-navy text-white text-xs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between">
+        <div class="flex items-center space-x-5">
+          <span class="hidden sm:inline-flex items-center text-slate-300">
+            <i class="fa-solid fa-location-dot text-wc-gold mr-1.5"></i> Kinshasa, République Démocratique du Congo
+          </span>
+          <span class="inline-flex items-center text-slate-300">
+            <i class="fa-solid fa-globe text-wc-emeraldLight mr-1.5"></i>
+            <span data-i18n="util_tagline">Allier savoir, technologie et connexion globale</span>
+          </span>
+        </div>
+        <div class="flex items-center space-x-4">
+          <a href="#etudes-cas" class="hover:text-wc-gold transition hidden md:inline" data-i18n="util_cases">Études clients</a>
+          <a href="#carrieres" class="hover:text-wc-gold transition hidden md:inline" data-i18n="util_careers">Carrières</a>
+          <button onclick="openContactModal('Contact Général')" class="hover:text-wc-gold transition font-medium" data-i18n="util_contact">Contactez-nous</button>
+          <span class="text-slate-600">|</span>
+          <div class="flex items-center space-x-1 font-semibold">
+            <button id="btn-lang-fr" onclick="setLanguage('fr')" class="px-1.5 py-0.5 rounded bg-wc-gold text-wc-navy transition">FR</button>
+            <button id="btn-lang-en" onclick="setLanguage('en')" class="px-1.5 py-0.5 rounded text-slate-300 hover:text-white transition">EN</button>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- MODALE CONTRAT WORD / PDF -->
-    <div id="contract-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full p-6 shadow-2xl space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+    <!-- Navigation Principale -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo -->
+        <a href="#" class="flex items-center space-x-3 group focus:outline-none">
+          <div class="w-11 h-11 rounded-xl bg-wc-navy flex items-center justify-center relative overflow-hidden shadow-sm group-hover:bg-wc-navyLight transition">
+            <span class="font-display font-bold text-xl tracking-tight text-white">WC</span>
+            <span class="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-wc-gold via-wc-emeraldLight to-wc-gold"></span>
+          </div>
+          <div>
+            <div class="font-display font-bold text-xl tracking-tight text-wc-navy leading-none">
+              WorldConnect <span class="text-wc-gold">Inc.</span>
+            </div>
+            <div class="text-[11px] font-medium text-slate-500 tracking-wider mt-1 uppercase">
+              Allier savoir et faire • RDC
+            </div>
+          </div>
+        </a>
+
+        <!-- Liens Desktop -->
+        <nav class="hidden lg:flex items-center space-x-1">
+          <button onclick="toggleMegaMenu('services')" class="mega-trigger px-3.5 py-2.5 rounded-lg text-sm font-semibold text-wc-charcoal hover:text-wc-navy hover:bg-slate-50 flex items-center gap-1.5 transition" data-menu="services">
+            <span data-i18n="nav_services">Services</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+          </button>
+
+          <button onclick="toggleMegaMenu('secteurs')" class="mega-trigger px-3.5 py-2.5 rounded-lg text-sm font-semibold text-wc-charcoal hover:text-wc-navy hover:bg-slate-50 flex items-center gap-1.5 transition" data-menu="secteurs">
+            <span data-i18n="nav_sectors">Secteurs</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+          </button>
+
+          <a href="#solutions" onclick="closeMegaMenu()" class="px-3.5 py-2.5 rounded-lg text-sm font-semibold text-wc-charcoal hover:text-wc-navy hover:bg-slate-50 transition" data-i18n="nav_solutions">
+            Solutions
+          </a>
+
+          <a href="#etudes-cas" onclick="closeMegaMenu()" class="px-3.5 py-2.5 rounded-lg text-sm font-semibold text-wc-charcoal hover:text-wc-navy hover:bg-slate-50 transition" data-i18n="nav_perspectives">
+            Réalisations
+          </a>
+
+          <a href="#carrieres" onclick="closeMegaMenu()" class="px-3.5 py-2.5 rounded-lg text-sm font-semibold text-wc-charcoal hover:text-wc-navy hover:bg-slate-50 transition" data-i18n="nav_careers">
+            Carrières
+          </a>
+        </nav>
+
+        <!-- Actions Droite -->
+        <div class="flex items-center space-x-2.5">
+          <button onclick="openSearchModal()" aria-label="Rechercher" class="p-2.5 rounded-lg text-slate-600 hover:text-wc-navy hover:bg-slate-100 transition flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass text-base"></i>
+            <span class="hidden xl:inline text-xs font-medium text-slate-500" data-i18n="nav_search">Rechercher</span>
+          </button>
+
+          <button onclick="openContactModal('Demande de devis')" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-wc-navy hover:bg-wc-navyLight text-white text-sm font-semibold shadow-sm transition">
+            <i class="fa-solid fa-envelope text-wc-gold text-sm"></i>
+            <span data-i18n="nav_cta">Demander un devis</span>
+          </button>
+
+          <button onclick="toggleMobileMenu()" aria-label="Menu mobile" class="lg:hidden p-2.5 rounded-lg text-wc-navy hover:bg-slate-100 transition">
+            <i id="mobile-menu-icon" class="fa-solid fa-bars text-xl"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Méga-Menu Déroulant -->
+    <div id="mega-menu-panel" class="hidden border-t border-wc-border bg-white shadow-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
+        <div id="mega-menu-content" class="grid grid-cols-1 md:grid-cols-12 gap-8"></div>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-wc-border bg-white px-4 pt-4 pb-6 space-y-2 shadow-xl max-h-[82vh] overflow-y-auto">
+      <a href="#services" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg font-semibold text-wc-navy hover:bg-slate-50">Services (6 Pôles)</a>
+      <a href="#secteurs" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg font-semibold text-wc-navy hover:bg-slate-50">Secteurs d'activité</a>
+      <a href="#solutions" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg font-semibold text-wc-navy hover:bg-slate-50">Solutions numériques</a>
+      <a href="#etudes-cas" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg font-semibold text-wc-navy hover:bg-slate-50">Réalisations</a>
+      <a href="#carrieres" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg font-semibold text-wc-navy hover:bg-slate-50">Carrières</a>
+      <div class="pt-3 border-t border-slate-100">
+        <button onclick="toggleMobileMenu(); openContactModal('Contact Général');" class="w-full py-3 rounded-lg bg-wc-navy text-white font-semibold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-envelope text-wc-gold"></i>
+          <span>Nous écrire par e-mail</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. HERO ÉDITORIAL ÉPURÉ AVEC VISUEL CORPORATE                         -->
+  <!-- ===================================================================== -->
+  <section class="relative bg-wc-navy text-white overflow-hidden" onclick="closeMegaMenu()">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Texte Hero -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-wider uppercase text-wc-goldLight">
+            <span class="w-2 h-2 rounded-full bg-wc-emeraldLight"></span>
+            <span id="hero-badge-text">KINSHASA, RDC • VISION GLOBALE</span>
+          </div>
+
+          <h1 id="hero-title" class="font-display font-bold text-3xl sm:text-4xl lg:text-[42px] leading-tight tracking-tight text-white">
+            Propulser les entreprises et les talents vers l'excellence mondiale
+          </h1>
+
+          <p id="hero-desc" class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            Formation bilingue, centre d'appels et support IT, logistique internationale, solutions web et conseil aux entreprises : un partenaire unique pour accélérer votre croissance.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <a href="#services" class="px-6 py-3.5 rounded-xl bg-wc-gold hover:bg-wc-goldLight text-wc-navy font-bold text-sm shadow-md transition inline-flex items-center gap-2">
+              <span data-i18n="hero_primary">Découvrir nos 6 pôles</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+            <button onclick="openContactModal('Demande de renseignements')" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition inline-flex items-center gap-2">
+              <i class="fa-solid fa-envelope text-wc-goldLight"></i>
+              <span data-i18n="hero_secondary">Écrire à un conseiller</span>
+            </button>
+          </div>
+
+          <!-- Contrôles Carrousel Simples -->
+          <div class="pt-4 flex items-center justify-between border-t border-white/10">
+            <div class="flex items-center gap-2" id="hero-dots">
+              <button onclick="setHeroSlide(0)" class="h-2 w-8 rounded-full bg-wc-gold transition-all" aria-label="Diapositive 1"></button>
+              <button onclick="setHeroSlide(1)" class="h-2 w-2 rounded-full bg-white/30 hover:bg-white/60 transition-all" aria-label="Diapositive 2"></button>
+              <button onclick="setHeroSlide(2)" class="h-2 w-2 rounded-full bg-white/30 hover:bg-white/60 transition-all" aria-label="Diapositive 3"></button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="prevHeroSlide()" aria-label="Précédent" class="w-9 h-9 rounded-lg border border-white/20 hover:bg-white/10 flex items-center justify-center transition">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <button onclick="nextHeroSlide()" aria-label="Suivant" class="w-9 h-9 rounded-lg border border-white/20 hover:bg-white/10 flex items-center justify-center transition">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visuel Hero Net & Uniforme -->
+        <div class="lg:col-span-6">
+          <div class="relative rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-wc-navyLight">
+            <div class="aspect-[16/10] w-full overflow-hidden">
+              <img
+                id="hero-image"
+                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=85"
+                onerror="this.onerror=null;this.src='https://placehold.co/1200x750/132E53/FFFFFF?text=WorldConnect+Inc.+Kinshasa';"
+                alt="Équipe professionnelle WorldConnect Inc."
+                class="w-full h-full object-cover object-center transition-all duration-500"
+              />
+            </div>
+            <!-- Légende superposée sobre -->
+            <div class="bg-white text-wc-charcoal p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div id="hero-card-tag" class="text-[11px] font-bold uppercase tracking-wider text-wc-emerald">GROUPE MULTIDISCIPLINAIRE</div>
+                <div id="hero-card-title" class="font-display font-bold text-base sm:text-lg text-wc-navy mt-0.5">
+                  6 départements spécialisés au service des entreprises et particuliers
+                </div>
+              </div>
+              <div class="flex items-center gap-4 shrink-0 border-t sm:border-t-0 sm:border-l border-slate-200 pt-3 sm:pt-0 sm:pl-5">
                 <div>
-                    <h3 id="ctr-modal-title" class="text-base font-extrabold text-white">Contrat Universel — Édition Word & Export PDF</h3>
-                    <p class="text-xs text-slate-400">Modifiez le contrat pour n'importe quel collaborateur, téléchargez-le en <strong>Word (.doc)</strong> ou enregistrez en <strong>PDF</strong>.</p>
+                  <div class="font-display font-bold text-lg text-wc-navy">6 Pôles</div>
+                  <div class="text-[11px] text-slate-500">Intégrés</div>
                 </div>
-                <button onclick="document.getElementById('contract-modal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Fermer</button>
-            </div>
-
-            <textarea id="ctr-editor-text" rows="13" class="w-full bg-white text-slate-900 rounded-2xl p-5 font-serif text-sm leading-relaxed focus:outline-none shadow-inner"></textarea>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-                <button onclick="saveContractEdits()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-xs font-extrabold px-4 py-2.5 rounded-xl">Enregistrer</button>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="downloadContractAsWord()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center gap-1.5">
-                        <i class="ph-bold ph-file-doc text-base"></i> Word (.DOC)
-                    </button>
-                    <button onclick="printContractAsPDF()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center gap-1.5">
-                        <i class="ph-bold ph-file-pdf text-base"></i> Enregistrer PDF
-                    </button>
-                    <button onclick="sendContractWhatsApp()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center gap-1.5">
-                        <i class="ph-bold ph-paper-plane-tilt text-base"></i> WhatsApp
-                    </button>
+                <div>
+                  <div class="font-display font-bold text-lg text-wc-emerald">24/7</div>
+                  <div class="text-[11px] text-slate-500">Support FR/EN</div>
                 </div>
+              </div>
             </div>
+          </div>
         </div>
+      </div>
     </div>
+  </section>
 
-    <!-- MODALE IMPRESSION PDF -->
-    <div id="receipt-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white text-slate-900 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
-            <div id="print-modal-zone" class="space-y-4"></div>
-            <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
-                <button onclick="document.getElementById('receipt-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Fermer</button>
-                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold flex items-center gap-1.5">
-                    <i class="ph-bold ph-printer"></i> Imprimer / PDF
-                </button>
-            </div>
+  <!-- ===================================================================== -->
+  <!-- 3. NOS 6 PÔLES DE SERVICES (GRILLE UNIFORME AVEC VISUELS & TARIFS)    -->
+  <!-- ===================================================================== -->
+  <section id="services" class="py-16 lg:py-24 bg-white border-b border-wc-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- En-tête de section & Sélecteur de devise -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div class="max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-widest text-wc-emerald" data-i18n="srv_label">NOS 6 PÔLES D'EXCELLENCE</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-wc-navy mt-1" data-i18n="srv_title">Services WorldConnect Inc.</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed" data-i18n="srv_subtitle">
+            Des prestations claires et structurées pour accompagner les particuliers, les PME et les organisations internationales.
+          </p>
         </div>
+
+        <!-- Filtre actif + Bascule USD / CDF -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="active-sector-badge" class="hidden items-center gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-wc-navy">
+            <span>Filtre : <strong id="active-sector-name"></strong></span>
+            <button onclick="renderServicesGrid(null)" class="text-slate-500 hover:text-wc-navy"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+
+          <div class="inline-flex items-center p-1 rounded-xl bg-wc-surface border border-wc-border text-xs font-bold">
+            <button id="btn-curr-usd" onclick="setCurrency('USD')" class="px-3.5 py-2 rounded-lg bg-wc-navy text-white transition">Tarifs USD ($)</button>
+            <button id="btn-curr-cdf" onclick="setCurrency('CDF')" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-wc-navy transition">Tarifs CDF (FC)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille des 6 Pôles -->
+      <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- Généré dynamiquement avec cartes uniformes et photos -->
+      </div>
     </div>
+  </section>
 
-    <script>
-        const DB_KEY = 'wc_exec_dashboard_v6';
-        let editingPartnerIdx = null;
+  <!-- ===================================================================== -->
+  <!-- 4. SECTEURS D'ACTIVITÉ (GRILLE SOBRE & SYMÉTRIQUE)                    -->
+  <!-- ===================================================================== -->
+  <section id="secteurs" class="py-16 lg:py-24 bg-wc-surface border-b border-wc-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-wc-emerald" data-i18n="sec_label">EXPERTISE SECTORIELLE</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-wc-navy mt-1" data-i18n="sec_title">Secteurs d'activité</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed" data-i18n="sec_subtitle">
+          Sélectionnez un secteur pour filtrer automatiquement les départements WorldConnect Inc. adaptés à votre domaine.
+        </p>
+      </div>
 
-        let db = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
-            cdfRate: 2850, tva: 16, reservePct: 10,
-            partners: [
-                {
-                    code: 'CONT-01', name: 'Amani Djuma Amani', role: 'Fondateur & Directeur Général',
-                    capital: 15000, pct: 45, contractRef: 'CTR-WC-2026-01', contractStatus: 'Actif', phone: '+243810000001',
-                    contractText: "CONTRAT UNIVERSEL DE COLLABORATION N° CTR-WC-2026-01\n\nENTRE : WORLDCONNECT SARL\nET : Amani Djuma Amani (Fondateur & Directeur Général)\n\nARTICLE 1 — OBJET : Contrat universel de direction, gestion et participation.\nARTICLE 2 — PART : 45% des bénéfices nets distribuables."
-                },
-                {
-                    code: 'CONT-02', name: 'Patrick Ilunga', role: 'Associé & Directeur Opérations',
-                    capital: 8500, pct: 25, contractRef: 'CTR-WC-2026-02', contractStatus: 'Actif', phone: '+243810000002',
-                    contractText: "CONTRAT UNIVERSEL DE COLLABORATION N° CTR-WC-2026-02\n\nENTRE : WORLDCONNECT SARL\nET : Patrick Ilunga (Associé & Directeur des Opérations)\n\nARTICLE 1 — OBJET : Supervision opérationnelle et académique.\nARTICLE 2 — PART : 25% des bénéfices nets distribuables."
-                },
-                {
-                    code: 'CONT-03', name: 'Partenaire Tech & VoIP', role: 'Partenaire Infrastructure',
-                    capital: 6500, pct: 20, contractRef: 'CTR-WC-2026-03', contractStatus: 'Actif', phone: '+243820000003',
-                    contractText: "CONTRAT UNIVERSEL DE COLLABORATION N° CTR-WC-2026-03\n\nENTRE : WORLDCONNECT SARL\nET : Partenaire Tech & VoIP\n\nARTICLE 1 — OBJET : Fourniture technique et télécom.\nARTICLE 2 — PART : 20% des bénéfices."
-                },
-                {
-                    code: 'CONT-04', name: 'Fonds Réserve Croissance', role: 'Réserve Investissement',
-                    capital: 3000, pct: 10, contractRef: 'CTR-WC-2026-04', contractStatus: 'En révision', phone: '+243810000004',
-                    contractText: "CONVENTION DE RÉSERVE N° CTR-WC-2026-04\n\nAffectation de 10% des bénéfices au fonds de développement."
-                }
-            ],
-            invoices: [
-                { num: 'FAC-2026-001', date: '2026-11-01', client: 'Horizon Telecom RDC', service: 'Call Center B2B', desc: 'Support client bilingue (12 400 appels)', qty: 12400, pu: 0.68, status: 'Payée' },
-                { num: 'FAC-2026-002', date: '2026-11-05', client: 'Banque Populaire du Congo', service: 'Développement Web & IT', desc: 'Portail client & maintenance serveur', qty: 1, pu: 2800, status: 'Payée' },
-                { num: 'FAC-2026-003', date: '2026-11-09', client: 'Vodacom Business RDC', service: 'WorldConnect Academy', desc: 'Formation Anglais Affaires (25 agents)', qty: 25, pu: 120, status: 'Paiement Partiel' },
-                { num: 'FAC-2026-004', date: '2026-11-12', client: 'FormaTech Kinshasa', service: 'Consulting & Audit', desc: 'Audit organisationnel & KYC', qty: 1, pu: 2000, status: 'En attente' }
-            ],
-            disbursements: [
-                { ref: 'DEC-SAL-01', date: '2026-11-05', type: 'Salaire & Paie', ben: 'Amani Djuma (Directeur Général)', motif: 'Salaire mensuel & prime', amount: 1025, status: 'Payé' },
-                { ref: 'DEC-SAL-02', date: '2026-11-05', type: 'Salaire & Paie', ben: 'Patrick Ilunga (Directeur Opérations)', motif: 'Salaire mensuel', amount: 780, status: 'Payé' },
-                { ref: 'DEC-SRV-01', date: '2026-11-08', type: 'Autre Service Externe', ben: 'Fournisseur Fibre & Cloud', motif: 'Bande passante', amount: 450, status: 'Payé' }
-            ]
-        };
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Secteur 1 -->
+        <button onclick="filterServicesBySector('PME & Startups')" class="text-left group bg-white rounded-2xl p-6 border border-wc-border hover:border-wc-navy hover:shadow-md transition flex flex-col justify-between h-full">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-slate-100 text-wc-navy group-hover:bg-wc-navy group-hover:text-white flex items-center justify-center text-lg mb-4 transition">
+              <i class="fa-solid fa-rocket"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-wc-navy">PME & Startups</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Accompagnement financier, sponsoring, gestion de la paie, structuration administrative et création de présence web complète.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-wc-navy">
+            <span>Filtrer les services dédiés</span>
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
 
-        function saveDB() {
-            localStorage.setItem(DB_KEY, JSON.stringify(db));
-        }
+        <!-- Secteur 2 -->
+        <button onclick="filterServicesBySector('Éducation & Capital Humain')" class="text-left group bg-white rounded-2xl p-6 border border-wc-border hover:border-wc-navy hover:shadow-md transition flex flex-col justify-between h-full">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-wc-emerald group-hover:bg-wc-emerald group-hover:text-white flex items-center justify-center text-lg mb-4 transition">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-wc-navy">Éducation & Capital Humain</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Cours intensifs d'anglais (tous niveaux et âges), informatique, bureautique avancée et design graphique certifiant.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-wc-emerald">
+            <span>Voir WorldConnect Academy</span>
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
 
-        function addServiceInvoice(e) {
-            e.preventDefault();
-            db.invoices.unshift({
-                num: 'FAC-2026-' + String(db.invoices.length + 1).padStart(3, '0'),
-                date: new Date().toISOString().slice(0, 10),
-                client: document.getElementById('inv-client').value.trim(),
-                service: document.getElementById('inv-service').value,
-                desc: document.getElementById('inv-desc').value.trim(),
-                qty: Number(document.getElementById('inv-qty').value),
-                pu: Number(document.getElementById('inv-pu').value),
-                status: document.getElementById('inv-status').value
-            });
-            document.getElementById('inv-client').value = '';
-            document.getElementById('inv-desc').value = '';
-            saveDB(); recalc();
-        }
+        <!-- Secteur 3 -->
+        <button onclick="filterServicesBySector('Transport, Fret & Mobilité')" class="text-left group bg-white rounded-2xl p-6 border border-wc-border hover:border-wc-navy hover:shadow-md transition flex flex-col justify-between h-full">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-wc-gold group-hover:bg-wc-gold group-hover:text-wc-navy flex items-center justify-center text-lg mb-4 transition">
+              <i class="fa-solid fa-plane-departure"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-wc-navy">Transport, Fret & Mobilité</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Billetterie aérienne, réservations d'hôtels, assistance visa, fret national/international, livraison de colis et déménagement.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-wc-navy">
+            <span>Explorer Travel & Logistics</span>
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
 
-        function addDisbursement(e) {
-            e.preventDefault();
-            const type = document.getElementById('dec-type').value;
-            db.disbursements.unshift({
-                ref: (type === 'Salaire & Paie' ? 'DEC-SAL-' : 'DEC-SRV-') + String(db.disbursements.length + 1).padStart(2, '0'),
-                date: new Date().toISOString().slice(0, 10),
-                type,
-                ben: document.getElementById('dec-ben').value.trim(),
-                motif: document.getElementById('dec-motif').value.trim(),
-                amount: Number(document.getElementById('dec-amount').value),
-                status: document.getElementById('dec-status').value
-            });
-            document.getElementById('dec-ben').value = '';
-            document.getElementById('dec-motif').value = '';
-            document.getElementById('dec-amount').value = '';
-            saveDB(); recalc();
-        }
+        <!-- Secteur 4 -->
+        <button onclick="filterServicesBySector('Commerce & Distribution B2B')" class="text-left group bg-white rounded-2xl p-6 border border-wc-border hover:border-wc-navy hover:shadow-md transition flex flex-col justify-between h-full">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-slate-100 text-wc-navy group-hover:bg-wc-navy group-hover:text-white flex items-center justify-center text-lg mb-4 transition">
+              <i class="fa-solid fa-network-wired"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-wc-navy">Commerce & Distribution B2B</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Mise en réseau B2B, portails e-commerce sur mesure, hébergement web haute disponibilité et livraison express de colis.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-wc-navy">
+            <span>Voir le pôle Digital & Web</span>
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
 
-        function addPartner() {
-            const name = prompt('Nom & Prénom du collaborateur ou associé :');
-            if (!name) return;
-            const role = prompt('Qualité / Rôle (ex: Salarié, Formateur, Associé) :', 'Collaborateur') || 'Collaborateur';
-            const cap = Number(prompt('Apport ou Salaire de base ($) :', '1000') || 0);
-            const pct = Number(prompt('Pourcentage de part (%) :', '5') || 5);
-            const code = 'CONT-' + String(db.partners.length + 1).padStart(2, '0');
-            const ref = 'CTR-WC-2026-' + String(db.partners.length + 1).padStart(2, '0');
-            db.partners.push({
-                code, name, role, capital: cap, pct, contractRef: ref, contractStatus: 'Actif', phone: '+243810000000',
-                contractText: `CONTRAT UNIVERSEL N° ${ref}\n\nENTRE : WORLDCONNECT SARL\nET : ${name} (${role})\n\nARTICLE 1 — OBJET : Contrat universel de collaboration.\nARTICLE 2 — CONDITIONS : Rémunération / Quote-part de ${pct}%.`
-            });
-            saveDB(); recalc();
-        }
+        <!-- Secteur 5 -->
+        <button onclick="filterServicesBySector('Finance, Conformité & KYC')" class="text-left group bg-white rounded-2xl p-6 border border-wc-border hover:border-wc-navy hover:shadow-md transition flex flex-col justify-between h-full">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-wc-emerald group-hover:bg-wc-emerald group-hover:text-white flex items-center justify-center text-lg mb-4 transition">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-wc-navy">Finance, Conformité & KYC</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Structuration financière, montage de business plans, gestion externalisée de la paie et conformité administrative.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-wc-emerald">
+            <span>Découvrir Conseil & Finance</span>
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
 
-        function updatePartnerPct(idx, val) {
-            db.partners[idx].pct = Number(val || 0);
-            saveDB(); recalc();
-        }
+        <!-- Secteur 6 -->
+        <button onclick="filterServicesBySector('ONG & Organisations Internationales')" class="text-left group bg-white rounded-2xl p-6 border border-wc-border hover:border-wc-navy hover:shadow-md transition flex flex-col justify-between h-full">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-wc-gold group-hover:bg-wc-gold group-hover:text-wc-navy flex items-center justify-center text-lg mb-4 transition">
+              <i class="fa-solid fa-earth-africa"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-wc-navy">ONG & Organisations Internationales</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Traduction officielle et interprétation (FR/EN), support logistique terrain, déplacements d'équipes et lignes d'assistance.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-wc-navy">
+            <span>Voir le support multilingue</span>
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
 
-        function updatePartnerStatus(idx, st) {
-            db.partners[idx].contractStatus = st;
-            saveDB(); recalc();
-        }
+  <!-- ===================================================================== -->
+  <!-- 5. SOLUTIONS NUMÉRIQUES PROPRIÉTAIRES (4 CARTES UNIFORMES)            -->
+  <!-- ===================================================================== -->
+  <section id="solutions" class="py-16 lg:py-24 bg-white border-b border-wc-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-wc-gold">PLATEFORMES & OUTILS MÉTIERS</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-wc-navy mt-1">Solutions WorldConnect Inc.</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+          Des environnements numériques conçus pour simplifier vos opérations quotidiennes, vos formations et votre logistique.
+        </p>
+      </div>
 
-        function openContractEditor(idx) {
-            editingPartnerIdx = idx;
-            const p = db.partners[idx];
-            document.getElementById('ctr-modal-title').textContent = `Contrat Universel ${p.contractRef} — ${p.name}`;
-            document.getElementById('ctr-editor-text').value = p.contractText;
-            document.getElementById('contract-modal').classList.remove('hidden');
-        }
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-wc-surface rounded-2xl p-6 border border-wc-border flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-lg bg-wc-navy text-wc-gold flex items-center justify-center mb-4">
+              <i class="fa-solid fa-server"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-wc-navy">WC Cloud & Web Suite</h3>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Création de portails web, hébergement haute disponibilité, noms de domaine et infogérance de serveurs cloud sécurisés.
+            </p>
+          </div>
+          <button onclick="openContactModal('WC Cloud & Web Suite')" class="mt-5 text-xs font-bold text-wc-navy hover:text-wc-gold transition inline-flex items-center gap-1.5">
+            <span>Demander une démo</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+        </div>
 
-        function saveContractEdits() {
-            if (editingPartnerIdx === null) return;
-            db.partners[editingPartnerIdx].contractText = document.getElementById('ctr-editor-text').value;
-            saveDB();
-            alert('Contrat mis à jour avec succès.');
-        }
+        <div class="bg-wc-surface rounded-2xl p-6 border border-wc-border flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-lg bg-wc-navy text-wc-emeraldLight flex items-center justify-center mb-4">
+              <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-wc-navy">WC Express & Freight</h3>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Coordination de fret national et international, messagerie express de colis et organisation complète de déménagements.
+            </p>
+          </div>
+          <button onclick="openContactModal('WC Express & Freight')" class="mt-5 text-xs font-bold text-wc-navy hover:text-wc-gold transition inline-flex items-center gap-1.5">
+            <span>Planifier un envoi</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+        </div>
 
-        function downloadContractAsWord() {
-            if (editingPartnerIdx === null) return;
-            saveContractEdits();
-            const p = db.partners[editingPartnerIdx];
-            const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'></head><body style="font-family:Calibri;padding:30px;"><h2>WORLDCONNECT — ${p.contractRef}</h2><pre style="white-space:pre-wrap;font-family:Calibri;font-size:12pt;">${p.contractText}</pre></body></html>`;
-            const blob = new Blob(['﻿', html], { type: 'application/msword' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url; a.download = `Contrat_${p.name.replace(/\s+/g, '_')}_${p.contractRef}.doc`;
-            a.click(); URL.revokeObjectURL(url);
-        }
+        <div class="bg-wc-surface rounded-2xl p-6 border border-wc-border flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-lg bg-wc-navy text-wc-gold flex items-center justify-center mb-4">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-wc-navy">WC SME Finance & Paie</h3>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Outils de gestion salariale, conformité administrative, montage de dossiers financiers et accompagnement des PME.
+            </p>
+          </div>
+          <button onclick="openContactModal('WC SME Finance & Paie')" class="mt-5 text-xs font-bold text-wc-navy hover:text-wc-gold transition inline-flex items-center gap-1.5">
+            <span>Consulter un expert</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+        </div>
 
-        function printContractAsPDF() {
-            if (editingPartnerIdx === null) return;
-            saveContractEdits();
-            const p = db.partners[editingPartnerIdx];
-            document.getElementById('contract-modal').classList.add('hidden');
-            document.getElementById('print-modal-zone').innerHTML = `
-                <div class="border-b-2 border-slate-900 pb-4 flex justify-between items-start">
-                    <div><h2 class="text-xl font-extrabold text-slate-900">WORLDCONNECT SARL</h2><p class="text-xs text-slate-500">Contrat Universel Officiel</p></div>
-                    <div class="text-right"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-800">${p.contractRef}</span><p class="text-xs font-mono font-bold mt-1">Statut : ${p.contractStatus}</p></div>
+        <div class="bg-wc-surface rounded-2xl p-6 border border-wc-border flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-lg bg-wc-navy text-wc-emeraldLight flex items-center justify-center mb-4">
+              <i class="fa-solid fa-laptop"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-wc-navy">WC Academy LMS</h3>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Espace d'apprentissage hybride pour les cours d'anglais, la bureautique et le design graphique avec suivi pédagogique.
+            </p>
+          </div>
+          <button onclick="openContactModal('WC Academy LMS')" class="mt-5 text-xs font-bold text-wc-navy hover:text-wc-gold transition inline-flex items-center gap-1.5">
+            <span>S'inscrire à une session</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 6. RÉALISATIONS & PERSPECTIVES (CARTES PHOTOS UNIFORMES)              -->
+  <!-- ===================================================================== -->
+  <section id="etudes-cas" class="py-16 lg:py-24 bg-wc-surface border-b border-wc-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-wc-emerald">IMPACT & PERSPECTIVES</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-wc-navy mt-1">Réalisations récentes</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+          Aperçu de l'accompagnement déployé par nos équipes auprès des entreprises, institutions et professionnels.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <!-- Réalisation 1 -->
+        <article class="bg-white rounded-2xl overflow-hidden border border-wc-border shadow-sm flex flex-col">
+          <div class="aspect-[16/10] w-full overflow-hidden bg-slate-100">
+            <img
+              src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/900x560/0B1F3A/FFFFFF?text=WorldConnect+Academy';"
+              alt="Formation professionnelle en anglais et informatique"
+              class="w-full h-full object-cover object-center"
+            />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-wc-emerald">WORLDCONNECT ACADEMY</span>
+              <h3 class="font-display font-bold text-lg text-wc-navy mt-1.5">
+                Montée en compétences bilingue des cadres d'entreprise
+              </h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Déploiement de programmes intensifs d'anglais des affaires et d'outils collaboratifs numériques pour plus de 120 professionnels.
+              </p>
+            </div>
+            <button onclick="openServiceModal('academy')" class="mt-5 text-xs font-bold text-wc-navy hover:text-wc-gold transition inline-flex items-center gap-1.5">
+              <span>Découvrir le programme Academy</span>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Réalisation 2 -->
+        <article class="bg-white rounded-2xl overflow-hidden border border-wc-border shadow-sm flex flex-col">
+          <div class="aspect-[16/10] w-full overflow-hidden bg-slate-100">
+            <img
+              src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/900x560/132E53/FFFFFF?text=Call+Center+%26+Support+IT';"
+              alt="Centre d'appels bilingue et support technique"
+              class="w-full h-full object-cover object-center"
+            />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-wc-gold">CALL CENTER & SUPPORT IT</span>
+              <h3 class="font-display font-bold text-lg text-wc-navy mt-1.5">
+                Cellule d'assistance client bilingue 7j/7 pour opérateurs B2B
+              </h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Mise en place d'une équipe dédiée assurant le support téléphonique entrant/sortant, la gestion CRM et l'assistance technique à distance.
+              </p>
+            </div>
+            <button onclick="openServiceModal('callcenter')" class="mt-5 text-xs font-bold text-wc-navy hover:text-wc-gold transition inline-flex items-center gap-1.5">
+              <span>Explorer le pôle Call Center</span>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Réalisation 3 -->
+        <article class="bg-white rounded-2xl overflow-hidden border border-wc-border shadow-sm flex flex-col">
+          <div class="aspect-[16/10] w-full overflow-hidden bg-slate-100">
+            <img
+              src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/900x560/059669/FFFFFF?text=Travel+%26+Logistics';"
+              alt="Logistique internationale et fret"
+              class="w-full h-full object-cover object-center"
+            />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-wc-emerald">TRAVEL & LOGISTICS</span>
+              <h3 class="font-display font-bold text-lg text-wc-navy mt-1.5">
+                Coordination fret international et mobilité d'équipes projets
+              </h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Prise en charge intégrée de la billetterie aérienne, de l'assistance visa et de l'acheminement sécurisé de colis et équipements.
+              </p>
+            </div>
+            <button onclick="openServiceModal('travel')" class="mt-5 text-xs font-bold text-wc-navy hover:text-wc-gold transition inline-flex items-center gap-1.5">
+              <span>Voir Travel & Logistics</span>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 7. CARRIÈRES & RECRUTEMENT (BANDEAU ÉPURÉ)                            -->
+  <!-- ===================================================================== -->
+  <section id="carrieres" class="py-14 bg-wc-navy text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div class="max-w-2xl space-y-2">
+          <span class="text-xs font-bold uppercase tracking-widest text-wc-goldLight">CARRIÈRES CHEZ WORLDCONNECT INC.</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">
+            Rejoignez une équipe engagée au cœur de Kinshasa
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Nous recrutons régulièrement des formateurs en anglais et informatique, des conseillers clientèle bilingues, des développeurs web et des coordinateurs logistiques.
+          </p>
+        </div>
+        <div class="shrink-0">
+          <button onclick="openContactModal('Candidature Spontanée / Carrières')" class="px-6 py-3.5 rounded-xl bg-wc-gold hover:bg-wc-goldLight text-wc-navy font-bold text-sm shadow-md transition inline-flex items-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Envoyer votre candidature par e-mail</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 8. FORMULAIRE DE CONTACT & DEVIS PAR E-MAIL                           -->
+  <!-- ===================================================================== -->
+  <section id="devis-section" class="py-16 lg:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <!-- Informations de contact -->
+        <div class="lg:col-span-5 space-y-6">
+          <span class="text-xs font-bold uppercase tracking-widest text-wc-gold">PRISE DE CONTACT & DEVIS</span>
+          <h2 class="font-display font-bold text-3xl text-wc-navy">
+            Démarrez votre projet avec WorldConnect Inc.
+          </h2>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            Sélectionnez le département concerné. Votre demande est préparée automatiquement et transmise par courriel officiel à notre équipe de coordination à Kinshasa.
+          </p>
+
+          <div class="space-y-4 pt-2">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-wc-navy text-wc-gold flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-building"></i>
+              </div>
+              <div>
+                <div class="font-bold text-sm text-wc-navy">Siège Social</div>
+                <div class="text-xs text-slate-600 mt-0.5">Kinshasa, République Démocratique du Congo</div>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-wc-navy text-wc-emeraldLight flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-envelope-open-text"></i>
+              </div>
+              <div>
+                <div class="font-bold text-sm text-wc-navy">Adresse E-mail Officielle</div>
+                <a href="mailto:contact@worldconnectinc.com" class="text-xs font-semibold text-wc-emerald hover:underline mt-0.5 inline-block">contact@worldconnectinc.com</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Historique local des demandes -->
+          <div id="saved-inquiries-box" class="hidden pt-4 border-t border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-wc-navy">Vos demandes récentes</span>
+              <button onclick="clearSavedInquiries()" class="text-[11px] text-slate-400 hover:text-red-600 transition">Effacer</button>
+            </div>
+            <div id="saved-inquiries-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Formulaire -->
+        <div class="lg:col-span-7">
+          <form onsubmit="handleQuoteSubmit(event, 'inline')" class="bg-wc-surface rounded-2xl p-6 sm:p-8 border border-wc-border shadow-sm space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Nom complet / Société *</label>
+                <input type="text" id="inline-name" required placeholder="Ex: Jean Kabongo / Société SARL" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:border-wc-navy" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Adresse E-mail de réponse *</label>
+                <input type="email" id="inline-email" required placeholder="votre.nom@entreprise.com" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:border-wc-navy" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Profil du demandeur</label>
+                <select id="inline-profile" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-sm font-medium focus:outline-none focus:border-wc-navy">
+                  <option value="Entreprise / PME">Entreprise / PME</option>
+                  <option value="Particulier / Étudiant">Particulier / Étudiant</option>
+                  <option value="ONG / Institution">ONG / Institution</option>
+                  <option value="Partenaire International">Partenaire International</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Pôle / Département concerné *</label>
+                <select id="inline-dept" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-sm font-medium focus:outline-none focus:border-wc-navy">
+                  <option value="WorldConnect Academy (Anglais, IT, Design)">WorldConnect Academy (Anglais, IT, Design)</option>
+                  <option value="WorldConnect Call Center & Support IT">WorldConnect Call Center & Support IT</option>
+                  <option value="WorldConnect Travel & Logistics (Billets, Visa, Fret)">WorldConnect Travel & Logistics (Billets, Visa, Fret)</option>
+                  <option value="WorldConnect Digital & Web">WorldConnect Digital & Web</option>
+                  <option value="Conseil, Gestion de Paie & Traduction">Conseil, Gestion de Paie & Traduction</option>
+                  <option value="Sponsoring & Accompagnement PME">Sponsoring & Accompagnement PME</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Détails de votre besoin *</label>
+              <textarea id="inline-details" rows="4" required placeholder="Précisez la formation souhaitée, la destination de fret, le support client ou le périmètre de votre projet..." class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:border-wc-navy"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-1">
+              <button type="submit" class="flex-1 py-3.5 px-6 rounded-xl bg-wc-navy hover:bg-wc-navyLight text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane text-wc-gold"></i>
+                <span>Envoyer la demande par E-mail</span>
+              </button>
+              <button type="button" onclick="copyFormattedQuote('inline')" class="py-3.5 px-5 rounded-xl bg-white hover:bg-slate-100 text-wc-navy border border-slate-300 font-semibold text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-regular fa-copy"></i>
+                <span>Copier le texte</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 9. PIED DE PAGE INSTITUTIONNEL                                        -->
+  <!-- ===================================================================== -->
+  <footer class="bg-wc-charcoal text-slate-300 pt-14 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-10 border-b border-slate-800">
+        <!-- Marque -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-wc-navy border border-white/10 flex items-center justify-center font-display font-bold text-white">
+              WC
+            </div>
+            <div>
+              <div class="font-display font-bold text-lg text-white">WorldConnect <span class="text-wc-gold">Inc.</span></div>
+              <div class="text-[11px] text-slate-400">Allier savoir et faire • Kinshasa, RDC</div>
+            </div>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Groupe multidisciplinaire spécialisé dans la formation bilingue, le centre d'appels et support IT, la logistique internationale, le numérique et le conseil aux entreprises.
+          </p>
+        </div>
+
+        <!-- Services -->
+        <div class="lg:col-span-3 space-y-3">
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-white">Nos 6 Pôles</h4>
+          <ul class="space-y-2 text-sm text-slate-400">
+            <li><button onclick="openServiceModal('academy')" class="hover:text-wc-gold transition text-left">WorldConnect Academy</button></li>
+            <li><button onclick="openServiceModal('callcenter')" class="hover:text-wc-gold transition text-left">Call Center & Support IT</button></li>
+            <li><button onclick="openServiceModal('travel')" class="hover:text-wc-gold transition text-left">Travel & Logistics</button></li>
+            <li><button onclick="openServiceModal('digital')" class="hover:text-wc-gold transition text-left">Digital & Web</button></li>
+            <li><button onclick="openServiceModal('finance')" class="hover:text-wc-gold transition text-left">Paie, Admin & Traduction</button></li>
+            <li><button onclick="openServiceModal('sponsoring')" class="hover:text-wc-gold transition text-left">Sponsoring & PME</button></li>
+          </ul>
+        </div>
+
+        <!-- Navigation -->
+        <div class="lg:col-span-2 space-y-3">
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-white">Navigation</h4>
+          <ul class="space-y-2 text-sm text-slate-400">
+            <li><a href="#services" class="hover:text-wc-gold transition">Services</a></li>
+            <li><a href="#secteurs" class="hover:text-wc-gold transition">Secteurs</a></li>
+            <li><a href="#solutions" class="hover:text-wc-gold transition">Solutions</a></li>
+            <li><a href="#etudes-cas" class="hover:text-wc-gold transition">Réalisations</a></li>
+            <li><a href="#carrieres" class="hover:text-wc-gold transition">Carrières</a></li>
+          </ul>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="lg:col-span-3 space-y-3">
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-white">Lettre d'information</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Recevez nos prochaines sessions de formation et actualités de WorldConnect Inc.
+          </p>
+          <form onsubmit="handleNewsletter(event)" class="flex gap-2">
+            <input type="email" id="newsletter-email" required placeholder="Votre e-mail" class="w-full px-3.5 py-2.5 rounded-lg bg-white/10 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-wc-gold" />
+            <button type="submit" class="px-4 py-2.5 rounded-lg bg-wc-gold hover:bg-wc-goldLight text-wc-navy font-bold text-sm transition shrink-0">
+              OK
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        <div>© 2026 WorldConnect Inc. Tous droits réservés. Kinshasa, RDC.</div>
+        <div>Contact officiel : <a href="mailto:contact@worldconnectinc.com" class="text-slate-300 hover:text-wc-gold">contact@worldconnectinc.com</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- FENÊTRES MODALES & NOTIFICATIONS                                      -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. Modale Détail Service -->
+  <div id="service-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-wc-border">
+      <div class="aspect-[21/8] w-full overflow-hidden bg-wc-navy relative">
+        <img id="modal-srv-img" src="" alt="" class="w-full h-full object-cover object-center opacity-90" />
+        <button onclick="closeServiceModal()" class="absolute top-3 right-3 w-9 h-9 rounded-lg bg-white/90 text-wc-navy hover:bg-white flex items-center justify-center shadow transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-6 sm:p-8">
+        <div>
+          <span id="modal-srv-tag" class="text-[11px] font-bold uppercase tracking-wider text-wc-emerald"></span>
+          <h3 id="modal-srv-title" class="font-display font-bold text-xl sm:text-2xl text-wc-navy mt-1"></h3>
+        </div>
+
+        <div class="py-5 space-y-5">
+          <p id="modal-srv-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-wc-navy mb-2.5">Prestations incluses :</h4>
+            <ul id="modal-srv-features" class="space-y-2 text-sm text-slate-700"></ul>
+          </div>
+
+          <div class="bg-wc-surface rounded-xl p-4 border border-wc-border">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-wc-navy">Grille tarifaire indicative</span>
+              <span class="text-[11px] text-slate-500">1 USD = 2 250 CDF</span>
+            </div>
+            <div id="modal-srv-pricing" class="space-y-2 text-sm"></div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+          <button id="modal-srv-cta" class="flex-1 py-3.5 px-5 rounded-xl bg-wc-navy hover:bg-wc-navyLight text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-envelope text-wc-gold"></i>
+            <span>Réserver / Demander un devis par E-mail</span>
+          </button>
+          <button onclick="closeServiceModal()" class="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+            Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Modale Contact E-mail -->
+  <div id="contact-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-wc-border p-6 sm:p-8">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-wc-emerald">GUICHET E-MAIL WORLDCONNECT INC.</span>
+          <h3 class="font-display font-bold text-xl text-wc-navy">Contacter un département</h3>
+        </div>
+        <button onclick="closeContactModal()" class="p-2 rounded-lg text-slate-400 hover:text-wc-navy hover:bg-slate-100 transition">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleQuoteSubmit(event, 'modal')" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Nom complet / Société *</label>
+          <input type="text" id="modal-name" required placeholder="Votre nom ou entreprise" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-wc-navy" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Votre adresse E-mail *</label>
+          <input type="email" id="modal-email" required placeholder="votre.nom@entreprise.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-wc-navy" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Département / Sujet *</label>
+          <input type="text" id="modal-dept" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold text-wc-navy focus:outline-none focus:border-wc-navy" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Votre message *</label>
+          <textarea id="modal-details" rows="3" required placeholder="Décrivez brièvement votre demande..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-wc-navy"></textarea>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button type="submit" class="flex-1 py-3.5 rounded-xl bg-wc-navy hover:bg-wc-navyLight text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane text-wc-gold"></i>
+            <span>Envoyer par E-mail</span>
+          </button>
+          <button type="button" onclick="copyFormattedQuote('modal')" class="py-3.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-wc-navy font-semibold text-sm transition flex items-center justify-center gap-1.5">
+            <i class="fa-regular fa-copy"></i>
+            <span>Copier</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Modale Recherche -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-wc-navy/80 backdrop-blur-sm pt-20 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center gap-3">
+        <i class="fa-solid fa-magnifying-glass text-wc-navy text-lg"></i>
+        <input type="text" id="global-search-input" oninput="runGlobalSearch(this.value)" placeholder="Rechercher un service (anglais, visa, fret, call center, site web, paie...)" class="w-full text-sm sm:text-base focus:outline-none text-wc-charcoal" />
+        <button onclick="closeSearchModal()" class="p-2 rounded-lg text-slate-400 hover:text-wc-navy">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="search-results-container" class="p-4 max-h-80 overflow-y-auto space-y-2">
+        <div class="text-xs text-slate-400 px-2 py-4 text-center">Tapez un mot-clé pour explorer les services de WorldConnect Inc.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Notification Toast -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-wc-navy text-white px-5 py-3.5 rounded-xl shadow-2xl border-l-4 border-wc-gold text-sm font-medium">
+    <i class="fa-solid fa-circle-check text-wc-emeraldLight"></i>
+    <span id="toast-message">Action confirmée.</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIQUE JAVASCRIPT COMPLÈTE & UNIFORME                                -->
+  <!-- ===================================================================== -->
+  <script>
+    const USD_TO_CDF = 2250;
+    const OFFICIAL_EMAIL = "contact@worldconnectinc.com";
+    let currentCurrency = "USD";
+    let currentLang = "fr";
+    let currentSlide = 0;
+    let activeMegaMenu = null;
+
+    // -----------------------------------------------------------------------
+    // DONNÉES DU CARROUSEL HERO (TEXTES & VISUELS NETS)
+    // -----------------------------------------------------------------------
+    const HERO_SLIDES = [
+      {
+        badge: "KINSHASA, RDC • VISION GLOBALE",
+        title: "Propulser les entreprises et les talents vers l'excellence mondiale",
+        desc: "Formation bilingue, centre d'appels et support IT, logistique internationale, solutions web et conseil aux entreprises : un partenaire unique pour accélérer votre croissance.",
+        img: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=85",
+        cardTag: "GROUPE MULTIDISCIPLINAIRE",
+        cardTitle: "6 départements spécialisés au service des entreprises et particuliers"
+      },
+      {
+        badge: "WORLDCONNECT ACADEMY • FORMATION CERTIFIANTE",
+        title: "Maîtrisez l'anglais professionnel, l'informatique et le design",
+        desc: "Des parcours pratiques adaptés aux étudiants, cadres et équipes d'entreprise, dispensés en présentiel à Kinshasa et à distance.",
+        img: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=85",
+        cardTag: "CAPITAL HUMAIN & COMPÉTENCES",
+        cardTitle: "Cours d'anglais tous niveaux, bureautique avancée et design graphique"
+      },
+      {
+        badge: "LOGISTIQUE, MOBILITÉ & DIGITAL",
+        title: "Fluidifiez vos déplacements, votre fret et votre présence numérique",
+        desc: "Billetterie aérienne, assistance visa, fret national et international, hébergement cloud et externalisation de votre relation client 24/7.",
+        img: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=85",
+        cardTag: "OPÉRATIONS & CONNECTIVITÉ",
+        cardTitle: "Un guichet unique pour vos besoins logistiques, administratifs et web"
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // CATALOGUE COMPLET DES 6 PÔLES DE WORLDCONNECT INC.
+    // -----------------------------------------------------------------------
+    const SERVICES_DATA = [
+      {
+        id: "academy",
+        tag: "FORMATION & CAPITAL HUMAIN",
+        title: "WorldConnect Academy",
+        icon: "fa-graduation-cap",
+        image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80",
+        sectors: ["Éducation & Capital Humain", "PME & Startups", "ONG & Organisations Internationales"],
+        shortDesc: "Formations certifiantes en anglais (tous niveaux et âges), informatique, bureautique avancée et design graphique.",
+        fullDesc: "WorldConnect Academy prépare les étudiants, cadres et entreprises de la RDC aux standards internationaux grâce à des cours interactifs en présentiel et en ligne.",
+        features: [
+          "Langue Anglaise : niveaux Débutant, Intermédiaire, Avancé et Anglais des Affaires (tous âges).",
+          "Informatique & Bureautique : maîtrise des suites bureautiques et outils collaboratifs cloud.",
+          "Design Graphique : création visuelle professionnelle, identité de marque et supports print.",
+          "Programmes sur mesure en intra-entreprise avec évaluation et certification."
+        ],
+        pricing: [
+          { label: "Session mensuelle Anglais (Débutant à Avancé)", usd: 50 },
+          { label: "Module Informatique & Bureautique (1 mois)", usd: 60 },
+          { label: "Formation Design Graphique Pro (6 semaines)", usd: 95 },
+          { label: "Pack Entreprise / Équipe (jusqu'à 10 collaborateurs)", usd: 450 }
+        ]
+      },
+      {
+        id: "callcenter",
+        tag: "RELATION CLIENT & SUPPORT IT",
+        title: "WorldConnect Call Center & Support IT",
+        icon: "fa-headset",
+        image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80",
+        sectors: ["PME & Startups", "Commerce & Distribution B2B", "ONG & Organisations Internationales"],
+        shortDesc: "Centre d'appels bilingue (FR/EN), assistance technique à distance et gestion de la relation client digitale.",
+        fullDesc: "Externalisez votre service client et votre support technique auprès d'une équipe bilingue dédiée, formée aux outils CRM modernes pour garantir une disponibilité continue.",
+        features: [
+          "Appels entrants & sortants : accueil téléphonique bilingue Français / Anglais et téléprospection.",
+          "Assistance technique & Support IT : dépannage logiciel à distance et gestion des tickets incidents.",
+          "Relation client digitale : réponses rapides sur vos canaux e-mail, chat web et réseaux sociaux.",
+          "Reporting analytique hebdomadaire sur les indicateurs de qualité de service."
+        ],
+        pricing: [
+          { label: "Forfait Permanence Téléphonique PME (mensuel)", usd: 250 },
+          { label: "Agent Bilingue Dédié Temps Plein (mensuel)", usd: 550 },
+          { label: "Cellule Support IT & Helpdesk Niveau 1 (mensuel)", usd: 700 }
+        ]
+      },
+      {
+        id: "travel",
+        tag: "MOBILITÉ & LOGISTIQUE",
+        title: "WorldConnect Travel & Logistics",
+        icon: "fa-plane-departure",
+        image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80",
+        sectors: ["Transport, Fret & Mobilité", "ONG & Organisations Internationales", "Commerce & Distribution B2B"],
+        shortDesc: "Billetterie aérienne, réservations d'hôtels, assistance visa, fret national/international, livraison de colis et déménagement.",
+        fullDesc: "Un guichet logistique complet pour fluidifier les déplacements d'affaires et l'acheminement sécurisé de vos marchandises à Kinshasa, en province et à l'international.",
+        features: [
+          "Billetterie & Voyages : émission de billets d'avion nationaux et internationaux aux meilleurs tarifs.",
+          "Hôtellerie & Assistance Visa : réservation d'hébergements et montage complet de dossiers visa.",
+          "Fret National & International : transport aérien et maritime de marchandises avec suivi.",
+          "Livraison de colis & Déménagement : messagerie express urbaine et déménagement résidentiel ou bureaux."
+        ],
+        pricing: [
+          { label: "Frais de dossier Billetterie & Réservation Hôtel", usd: 25 },
+          { label: "Assistance complète dossier Visa", usd: 80 },
+          { label: "Messagerie & Livraison express colis (Kinshasa)", usd: 15 },
+          { label: "Déménagement ou Fret (à partir de)", usd: 150 }
+        ]
+      },
+      {
+        id: "digital",
+        tag: "INGÉNIERIE WEB & CLOUD",
+        title: "WorldConnect Digital & Web",
+        icon: "fa-laptop-code",
+        image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80",
+        sectors: ["Commerce & Distribution B2B", "PME & Startups", "Éducation & Capital Humain"],
+        shortDesc: "Création de sites web et portails numériques, hébergement web haute disponibilité, gestion de serveurs cloud et mise en réseau B2B.",
+        fullDesc: "Bâtissez une présence numérique robuste et sécurisée grâce à nos ingénieurs web et administrateurs cloud dédiés à la croissance digitale des organisations.",
+        features: [
+          "Création de sites web & portails : sites vitrines institutionnels, plateformes e-commerce et applications web.",
+          "Hébergement Web & Noms de Domaine : enregistrement de domaines, certificats SSL et hébergement rapide.",
+          "Gestion de Serveurs Cloud : déploiement, sauvegarde automatisée, sécurité et maintenance.",
+          "Mise en réseau B2B : connexion stratégique entre acheteurs, fournisseurs et partenaires."
+        ],
+        pricing: [
+          { label: "Pack Hébergement Web Pro + Domaine annuel", usd: 120 },
+          { label: "Site Web Vitrine Institutionnel clé en main", usd: 450 },
+          { label: "Portail Web / E-commerce sur mesure", usd: 950 },
+          { label: "Infogérance Serveur Cloud (mensuel)", usd: 180 }
+        ]
+      },
+      {
+        id: "finance",
+        tag: "CONSEIL, PAIE & TRADUCTION",
+        title: "Services aux Entreprises & Administration",
+        icon: "fa-file-invoice-dollar",
+        image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=80",
+        sectors: ["Finance, Conformité & KYC", "PME & Startups", "ONG & Organisations Internationales"],
+        shortDesc: "Gestion externalisée de la paie, conseil administratif, traduction officielle et interprétation professionnelle.",
+        fullDesc: "Allégez vos tâches administratives et sécurisez vos échanges internationaux grâce à nos experts en gestion salariale, conformité et linguistique.",
+        features: [
+          "Gestion de la Paie : calcul des salaires, édition des bulletins de paie et suivi des obligations sociales.",
+          "Conseil Administratif : structuration organisationnelle, rédaction de procédures et conformité.",
+          "Traduction Professionnelle : traduction certifiée de contrats, rapports financiers et documents (FR/EN).",
+          "Interprétation : interprétation consécutive ou simultanée lors de conférences et réunions d'affaires."
+        ],
+        pricing: [
+          { label: "Traduction professionnelle (par page standard)", usd: 20 },
+          { label: "Gestion de la paie PME (forfait mensuel jusqu'à 15 agents)", usd: 160 },
+          { label: "Interprétation professionnelle (journée complète)", usd: 200 }
+        ]
+      },
+      {
+        id: "sponsoring",
+        tag: "FINANCEMENT & CROISSANCE PME",
+        title: "Sponsoring & Accompagnement Financier PME",
+        icon: "fa-hand-holding-dollar",
+        image: "https://images.unsplash.com/photo-1553729459-efe14ef6055d?auto=format&fit=crop&w=900&q=80",
+        sectors: ["PME & Startups", "Finance, Conformité & KYC", "Commerce & Distribution B2B"],
+        shortDesc: "Sponsoring de projets porteurs, structuration financière, montage de business plans et accompagnement stratégique des PME.",
+        fullDesc: "Nous aidons les entrepreneurs et petites et moyennes entreprises à franchir un cap décisif en structurant leur modèle économique et en mobilisant des ressources.",
+        features: [
+          "Sponsoring & Appui aux PME : sélection et soutien opérationnel ou financier de projets à fort impact.",
+          "Structuration Financière & KYC : mise en conformité des dossiers bancaires et états financiers prévisionnels.",
+          "Élaboration de Business Plans : études de faisabilité, modélisation financière et dossiers investisseurs.",
+          "Mentorat & Suivi de Croissance : pilotage trimestriel des objectifs commerciaux et opérationnels."
+        ],
+        pricing: [
+          { label: "Diagnostic financier & mise en conformité KYC", usd: 150 },
+          { label: "Élaboration complète de Business Plan & Pitch Deck", usd: 350 },
+          { label: "Programme d'accompagnement trimestriel PME", usd: 500 }
+        ]
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // FORMATAGE DES PRIX & RENDU DE LA GRILLE DES 6 SERVICES
+    // -----------------------------------------------------------------------
+    function formatPrice(usdAmount) {
+      if (currentCurrency === "USD") {
+        return `${usdAmount.toLocaleString("fr-FR")} $`;
+      }
+      const cdf = usdAmount * USD_TO_CDF;
+      return `${cdf.toLocaleString("fr-FR")} FC`;
+    }
+
+    function setCurrency(curr) {
+      currentCurrency = curr;
+      document.getElementById("btn-curr-usd").className =
+        curr === "USD"
+          ? "px-3.5 py-2 rounded-lg bg-wc-navy text-white transition"
+          : "px-3.5 py-2 rounded-lg text-slate-600 hover:text-wc-navy transition";
+      document.getElementById("btn-curr-cdf").className =
+        curr === "CDF"
+          ? "px-3.5 py-2 rounded-lg bg-wc-navy text-white transition"
+          : "px-3.5 py-2 rounded-lg text-slate-600 hover:text-wc-navy transition";
+
+      const currentFilter = document.getElementById("active-sector-name").textContent || null;
+      const isBadgeVisible = !document.getElementById("active-sector-badge").classList.contains("hidden");
+      renderServicesGrid(isBadgeVisible ? currentFilter : null);
+    }
+
+    function renderServicesGrid(sectorFilter) {
+      const grid = document.getElementById("services-grid");
+      const badge = document.getElementById("active-sector-badge");
+      const badgeName = document.getElementById("active-sector-name");
+
+      let filtered = SERVICES_DATA;
+      if (sectorFilter) {
+        filtered = SERVICES_DATA.filter(s => s.sectors.includes(sectorFilter));
+        badgeName.textContent = sectorFilter;
+        badge.classList.remove("hidden");
+        badge.classList.add("inline-flex");
+      } else {
+        badge.classList.add("hidden");
+        badge.classList.remove("inline-flex");
+      }
+
+      grid.innerHTML = filtered
+        .map(srv => {
+          const startingPrice = srv.pricing[0] ? formatPrice(srv.pricing[0].usd) : "Sur devis";
+          return `
+            <article class="bg-white rounded-2xl overflow-hidden border border-wc-border hover:border-wc-navy hover:shadow-lg transition flex flex-col justify-between">
+              <div>
+                <div class="aspect-[16/10] w-full overflow-hidden bg-slate-100 relative">
+                  <img
+                    src="${srv.image}"
+                    onerror="this.onerror=null;this.src='https://placehold.co/900x560/0B1F3A/FFFFFF?text=${encodeURIComponent(srv.title)}';"
+                    alt="${srv.title}"
+                    class="w-full h-full object-cover object-center"
+                  />
+                  <div class="absolute top-3 left-3 w-10 h-10 rounded-xl bg-wc-navy/90 text-wc-gold flex items-center justify-center shadow">
+                    <i class="fa-solid ${srv.icon}"></i>
+                  </div>
                 </div>
-                <div class="whitespace-pre-wrap font-serif text-sm leading-relaxed text-slate-800 bg-slate-50 p-5 rounded-2xl border border-slate-200">${p.contractText}</div>
-                <div class="grid grid-cols-2 gap-6 pt-6 text-xs">
-                    <div class="border-t border-slate-400 pt-2"><strong>Direction Générale</strong><br>Cachet & Signature</div>
-                    <div class="border-t border-slate-400 pt-2 text-right"><strong>${p.name}</strong><br>Lu et approuvé</div>
+                <div class="p-6">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-wc-emerald">${srv.tag}</span>
+                  <h3 class="font-display font-bold text-lg text-wc-navy mt-1">${srv.title}</h3>
+                  <p class="text-sm text-slate-600 mt-2 leading-relaxed">${srv.shortDesc}</p>
                 </div>
-            `;
-            document.getElementById('receipt-modal').classList.remove('hidden');
+              </div>
+
+              <div class="px-6 pb-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-[11px] text-slate-400 font-medium">À partir de</div>
+                  <div class="font-display font-bold text-base text-wc-navy">${startingPrice}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="openServiceModal('${srv.id}')" class="px-3.5 py-2 rounded-lg bg-wc-surface hover:bg-slate-200 text-wc-navy font-semibold text-xs border border-wc-border transition">
+                    Détails
+                  </button>
+                  <button onclick="openContactModal('${srv.title.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-lg bg-wc-navy hover:bg-wc-navyLight text-white font-semibold text-xs transition">
+                    Devis
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function filterServicesBySector(sectorName) {
+      renderServicesGrid(sectorName);
+      document.getElementById("services").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // -----------------------------------------------------------------------
+    // MODALE DÉTAIL D'UN SERVICE
+    // -----------------------------------------------------------------------
+    function openServiceModal(serviceId) {
+      const srv = SERVICES_DATA.find(s => s.id === serviceId);
+      if (!srv) return;
+
+      document.getElementById("modal-srv-img").src = srv.image;
+      document.getElementById("modal-srv-img").alt = srv.title;
+      document.getElementById("modal-srv-tag").textContent = srv.tag;
+      document.getElementById("modal-srv-title").textContent = srv.title;
+      document.getElementById("modal-srv-desc").textContent = srv.fullDesc;
+
+      document.getElementById("modal-srv-features").innerHTML = srv.features
+        .map(
+          f => `
+          <li class="flex items-start gap-2.5">
+            <i class="fa-solid fa-check text-wc-emerald mt-1 text-xs"></i>
+            <span>${f}</span>
+          </li>
+        `
+        )
+        .join("");
+
+      document.getElementById("modal-srv-pricing").innerHTML = srv.pricing
+        .map(
+          p => `
+          <div class="flex items-center justify-between py-1.5 border-b border-slate-200/70 last:border-0 gap-3">
+            <span class="text-slate-700 text-xs sm:text-sm">${p.label}</span>
+            <span class="font-bold text-wc-navy shrink-0">${p.usd} $ / ${(p.usd * USD_TO_CDF).toLocaleString("fr-FR")} FC</span>
+          </div>
+        `
+        )
+        .join("");
+
+      const ctaBtn = document.getElementById("modal-srv-cta");
+      ctaBtn.onclick = () => {
+        closeServiceModal();
+        openContactModal(srv.title);
+      };
+
+      const modal = document.getElementById("service-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeServiceModal() {
+      const modal = document.getElementById("service-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // -----------------------------------------------------------------------
+    // CARROUSEL HERO
+    // -----------------------------------------------------------------------
+    function setHeroSlide(index) {
+      currentSlide = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
+      const slide = HERO_SLIDES[currentSlide];
+
+      document.getElementById("hero-badge-text").textContent = slide.badge;
+      document.getElementById("hero-title").textContent = slide.title;
+      document.getElementById("hero-desc").textContent = slide.desc;
+      document.getElementById("hero-image").src = slide.img;
+      document.getElementById("hero-card-tag").textContent = slide.cardTag;
+      document.getElementById("hero-card-title").textContent = slide.cardTitle;
+
+      const dots = document.getElementById("hero-dots").children;
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].className =
+          i === currentSlide
+            ? "h-2 w-8 rounded-full bg-wc-gold transition-all"
+            : "h-2 w-2 rounded-full bg-white/30 hover:bg-white/60 transition-all";
+      }
+    }
+
+    function nextHeroSlide() {
+      setHeroSlide(currentSlide + 1);
+    }
+
+    function prevHeroSlide() {
+      setHeroSlide(currentSlide - 1);
+    }
+
+    // -----------------------------------------------------------------------
+    // MÉGA-MENUS & MENU MOBILE
+    // -----------------------------------------------------------------------
+    function toggleMegaMenu(menuKey) {
+      const panel = document.getElementById("mega-menu-panel");
+      const content = document.getElementById("mega-menu-content");
+
+      if (activeMegaMenu === menuKey && !panel.classList.contains("hidden")) {
+        closeMegaMenu();
+        return;
+      }
+
+      activeMegaMenu = menuKey;
+      panel.classList.remove("hidden");
+
+      if (menuKey === "services") {
+        content.innerHTML = `
+          <div class="md:col-span-4 space-y-2 border-b md:border-b-0 md:border-r border-slate-100 pb-4 md:pb-0 md:pr-6">
+            <div class="text-xs font-bold uppercase tracking-wider text-wc-emerald">Catalogue Complet</div>
+            <h3 class="font-display font-bold text-xl text-wc-navy">Nos 6 Pôles d'Excellence</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Une offre intégrée couvrant la formation, le support client, la logistique, le numérique et le conseil financier.
+            </p>
+            <a href="#services" onclick="closeMegaMenu()" class="inline-flex items-center gap-1.5 text-xs font-bold text-wc-navy hover:text-wc-gold pt-2">
+              <span>Voir tous les tarifs</span>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </a>
+          </div>
+          <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${SERVICES_DATA.map(
+              s => `
+              <button onclick="closeMegaMenu(); openServiceModal('${s.id}')" class="text-left p-3 rounded-xl hover:bg-wc-surface border border-transparent hover:border-wc-border transition flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-wc-navy text-wc-gold flex items-center justify-center shrink-0 text-sm">
+                  <i class="fa-solid ${s.icon}"></i>
+                </div>
+                <div>
+                  <div class="font-bold text-sm text-wc-navy">${s.title}</div>
+                  <div class="text-xs text-slate-500 line-clamp-1">${s.shortDesc}</div>
+                </div>
+              </button>
+            `
+            ).join("")}
+          </div>
+        `;
+      } else if (menuKey === "secteurs") {
+        const sectorsList = [
+          "PME & Startups",
+          "Éducation & Capital Humain",
+          "Transport, Fret & Mobilité",
+          "Commerce & Distribution B2B",
+          "Finance, Conformité & KYC",
+          "ONG & Organisations Internationales"
+        ];
+        content.innerHTML = `
+          <div class="md:col-span-4 space-y-2 border-b md:border-b-0 md:border-r border-slate-100 pb-4 md:pb-0 md:pr-6">
+            <div class="text-xs font-bold uppercase tracking-wider text-wc-gold">Approche Sectorielle</div>
+            <h3 class="font-display font-bold text-xl text-wc-navy">Secteurs accompagnés</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Filtrez nos services selon votre secteur d'activité en RDC et à l'international.
+            </p>
+          </div>
+          <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${sectorsList
+              .map(
+                sec => `
+              <button onclick="closeMegaMenu(); filterServicesBySector('${sec}')" class="text-left px-4 py-3 rounded-xl hover:bg-wc-surface font-semibold text-sm text-wc-navy flex items-center justify-between transition">
+                <span>${sec}</span>
+                <i class="fa-solid fa-chevron-right text-xs text-wc-gold"></i>
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+    }
+
+    function closeMegaMenu() {
+      activeMegaMenu = null;
+      document.getElementById("mega-menu-panel").classList.add("hidden");
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById("mobile-menu");
+      const icon = document.getElementById("mobile-menu-icon");
+      const isHidden = menu.classList.contains("hidden");
+      if (isHidden) {
+        menu.classList.remove("hidden");
+        icon.className = "fa-solid fa-xmark text-xl";
+      } else {
+        menu.classList.add("hidden");
+        icon.className = "fa-solid fa-bars text-xl";
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // MODALE DE CONTACT E-MAIL & HISTORIQUE LOCAL
+    // -----------------------------------------------------------------------
+    function openContactModal(deptName = "Général") {
+      document.getElementById("modal-dept").value = deptName;
+      const modal = document.getElementById("contact-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeContactModal() {
+      const modal = document.getElementById("contact-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function buildEmailPayload(source) {
+      const name = document.getElementById(`${source}-name`).value.trim();
+      const email = document.getElementById(`${source}-email`).value.trim();
+      const dept = document.getElementById(`${source}-dept`).value.trim();
+      const details = document.getElementById(`${source}-details`).value.trim();
+      const profileEl = document.getElementById(`${source}-profile`);
+      const profile = profileEl ? profileEl.value : "Client / Partenaire";
+
+      const subject = `[WorldConnect Inc. - ${dept}] Demande de ${name}`;
+      const body =
+        `Bonjour l'équipe WorldConnect Inc.,\n\n` +
+        `Je souhaite obtenir des renseignements / un devis concernant vos services :\n\n` +
+        `• Nom / Société : ${name}\n` +
+        `• E-mail de contact : ${email}\n` +
+        `• Profil : ${profile}\n` +
+        `• Département concerné : ${dept}\n` +
+        `• Détails de la demande :\n${details}\n\n` +
+        `Cordialement,\n${name}`;
+
+      return { subject, body, name, email, dept, details };
+    }
+
+    function handleQuoteSubmit(e, source) {
+      e.preventDefault();
+      const payload = buildEmailPayload(source);
+
+      saveInquiryLocally({
+        name: payload.name,
+        dept: payload.dept,
+        details: payload.details,
+        date: new Date().toLocaleDateString("fr-FR")
+      });
+
+      const mailtoUrl = `mailto:${OFFICIAL_EMAIL}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.body)}`;
+      showToast("Demande enregistrée ! Ouverture de votre messagerie e-mail...");
+      if (source === "modal") closeContactModal();
+      window.location.href = mailtoUrl;
+    }
+
+    function copyFormattedQuote(source) {
+      const name = document.getElementById(`${source}-name`).value.trim();
+      if (!name) {
+        showToast("Veuillez d'abord renseigner votre nom et votre besoin.");
+        return;
+      }
+      const payload = buildEmailPayload(source);
+      const formattedText = `Destinataire : ${OFFICIAL_EMAIL}\nObjet : ${payload.subject}\n\n${payload.body}`;
+      const tempArea = document.createElement("textarea");
+      tempArea.value = formattedText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempArea);
+      showToast("Texte copié dans le presse-papiers !");
+    }
+
+    function saveInquiryLocally(item) {
+      try {
+        const existing = JSON.parse(localStorage.getItem("wc_inquiries") || "[]");
+        existing.unshift(item);
+        localStorage.setItem("wc_inquiries", JSON.stringify(existing.slice(0, 5)));
+        renderSavedInquiries();
+      } catch (err) {}
+    }
+
+    function renderSavedInquiries() {
+      try {
+        const list = JSON.parse(localStorage.getItem("wc_inquiries") || "[]");
+        const box = document.getElementById("saved-inquiries-box");
+        const container = document.getElementById("saved-inquiries-list");
+        if (!list.length) {
+          box.classList.add("hidden");
+          return;
         }
+        box.classList.remove("hidden");
+        container.innerHTML = list
+          .map(
+            item => `
+            <div class="p-2.5 rounded-lg bg-wc-surface border border-wc-border text-xs">
+              <div class="font-bold text-wc-navy flex justify-between">
+                <span>${item.dept}</span>
+                <span class="text-slate-400 font-normal">${item.date}</span>
+              </div>
+              <div class="text-slate-600 truncate mt-0.5">${item.details}</div>
+            </div>
+          `
+          )
+          .join("");
+      } catch (err) {}
+    }
 
-        function sendContractWhatsApp() {
-            if (editingPartnerIdx === null) return;
-            saveContractEdits();
-            const p = db.partners[editingPartnerIdx];
-            window.open(`https://wa.me/${(p.phone || '').replace(/\D/g, '')}?text=` + encodeURIComponent(`Bonjour ${p.name}, voici votre contrat ${p.contractRef} chez WORLDCONNECT:
+    function clearSavedInquiries() {
+      localStorage.removeItem("wc_inquiries");
+      renderSavedInquiries();
+      showToast("Historique local effacé.");
+    }
 
-${p.contractText}`), '_blank');
+    // -----------------------------------------------------------------------
+    // RECHERCHE GLOBALE
+    // -----------------------------------------------------------------------
+    function openSearchModal() {
+      const modal = document.getElementById("search-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("global-search-input").focus(), 50);
+    }
+
+    function closeSearchModal() {
+      const modal = document.getElementById("search-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function runGlobalSearch(query) {
+      const container = document.getElementById("search-results-container");
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        container.innerHTML = `<div class="text-xs text-slate-400 px-2 py-4 text-center">Tapez un mot-clé pour explorer les services de WorldConnect Inc.</div>`;
+        return;
+      }
+
+      const matches = SERVICES_DATA.filter(
+        s =>
+          s.title.toLowerCase().includes(q) ||
+          s.shortDesc.toLowerCase().includes(q) ||
+          s.features.some(f => f.toLowerCase().includes(q))
+      );
+
+      if (!matches.length) {
+        container.innerHTML = `<div class="text-xs text-slate-500 px-2 py-4 text-center">Aucun service exact trouvé pour « ${query} ». <button onclick="closeSearchModal(); openContactModal('${query.replace(/'/g, "\\'")}')" class="text-wc-navy font-bold underline">Écrire à un conseiller</button></div>`;
+        return;
+      }
+
+      container.innerHTML = matches
+        .map(
+          m => `
+          <button onclick="closeSearchModal(); openServiceModal('${m.id}')" class="w-full text-left p-3.5 rounded-xl hover:bg-wc-surface border border-transparent hover:border-wc-border transition flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-wc-emerald">${m.tag}</div>
+              <div class="font-bold text-sm text-wc-navy">${m.title}</div>
+              <div class="text-xs text-slate-500 line-clamp-1">${m.shortDesc}</div>
+            </div>
+            <i class="fa-solid fa-arrow-right text-wc-gold text-xs"></i>
+          </button>
+        `
+        )
+        .join("");
+    }
+
+    // -----------------------------------------------------------------------
+    // BASCULE BILINGUE FR / EN
+    // -----------------------------------------------------------------------
+    const I18N = {
+      fr: {
+        util_tagline: "Allier savoir, technologie et connexion globale",
+        util_cases: "Études clients",
+        util_careers: "Carrières",
+        util_contact: "Contactez-nous",
+        nav_services: "Services",
+        nav_sectors: "Secteurs",
+        nav_solutions: "Solutions",
+        nav_perspectives: "Réalisations",
+        nav_careers: "Carrières",
+        nav_search: "Rechercher",
+        nav_cta: "Demander un devis",
+        hero_primary: "Découvrir nos 6 pôles",
+        hero_secondary: "Écrire à un conseiller",
+        sec_label: "EXPERTISE SECTORIELLE",
+        sec_title: "Secteurs d'activité",
+        sec_subtitle: "Sélectionnez un secteur pour filtrer automatiquement les départements WorldConnect Inc. adaptés à votre domaine.",
+        srv_label: "NOS 6 PÔLES D'EXCELLENCE",
+        srv_title: "Services WorldConnect Inc.",
+        srv_subtitle: "Des prestations claires et structurées pour accompagner les particuliers, les PME et les organisations internationales."
+      },
+      en: {
+        util_tagline: "Bridging knowledge, technology & global connection",
+        util_cases: "Client Stories",
+        util_careers: "Careers",
+        util_contact: "Contact Us",
+        nav_services: "Services",
+        nav_sectors: "Industries",
+        nav_solutions: "Solutions",
+        nav_perspectives: "Case Studies",
+        nav_careers: "Careers",
+        nav_search: "Search",
+        nav_cta: "Request a Quote",
+        hero_primary: "Explore our 6 Pillars",
+        hero_secondary: "Email an Advisor",
+        sec_label: "INDUSTRY EXPERTISE",
+        sec_title: "Industries & Sectors",
+        sec_subtitle: "Select an industry to automatically filter the WorldConnect Inc. departments tailored to your field.",
+        srv_label: "OUR 6 CORE PILLARS",
+        srv_title: "WorldConnect Inc. Services",
+        srv_subtitle: "Clear, structured offerings designed to empower individuals, SMEs, and international organizations."
+      }
+    };
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.getElementById("btn-lang-fr").className =
+        lang === "fr"
+          ? "px-1.5 py-0.5 rounded bg-wc-gold text-wc-navy transition"
+          : "px-1.5 py-0.5 rounded text-slate-300 hover:text-white transition";
+      document.getElementById("btn-lang-en").className =
+        lang === "en"
+          ? "px-1.5 py-0.5 rounded bg-wc-gold text-wc-navy transition"
+          : "px-1.5 py-0.5 rounded text-slate-300 hover:text-white transition";
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang][key]) {
+          el.textContent = I18N[lang][key];
         }
+      });
 
-        function openInvoiceReceipt(idx) {
-            const inv = db.invoices[idx];
-            const ttc = (inv.qty * inv.pu) * (1 + db.tva / 100);
-            const cdf = Math.round(ttc * db.cdfRate);
-            document.getElementById('print-modal-zone').innerHTML = `
-                <div class="border-b-2 border-slate-900 pb-4 flex justify-between items-start">
-                    <div><h2 class="text-xl font-extrabold text-slate-900">WORLDCONNECT SARL</h2><p class="text-xs text-slate-500">Reçu Officiel Multi-Services</p></div>
-                    <div class="text-right"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">REÇU</span><p class="text-xs font-mono font-bold mt-1">${inv.num}</p></div>
-                </div>
-                <div class="bg-slate-50 p-4 rounded-2xl text-xs space-y-1">
-                    <p><span class="text-slate-500">Client :</span> <strong>${inv.client}</strong></p>
-                    <p><span class="text-slate-500">Service :</span> <strong>${inv.service}</strong> — ${inv.desc}</p>
-                </div>
-                <div class="p-4 rounded-2xl bg-slate-900 text-white flex justify-between items-center">
-                    <div><p class="text-[11px] uppercase text-slate-400">Total TTC</p><p class="text-xs text-cyan-300 font-mono">${cdf.toLocaleString('fr-FR')} FC</p></div>
-                    <span class="text-2xl font-extrabold text-emerald-400">$${ttc.toFixed(2)}</span>
-                </div>
-            `;
-            document.getElementById('receipt-modal').classList.remove('hidden');
-        }
+      showToast(lang === "en" ? "Interface switched to English" : "Interface affichée en Français");
+    }
 
-        function openDisbursementReceipt(idx) {
-            const d = db.disbursements[idx];
-            document.getElementById('print-modal-zone').innerHTML = `
-                <div class="border-b-2 border-slate-900 pb-4 flex justify-between items-start">
-                    <div><h2 class="text-xl font-extrabold text-slate-900">WORLDCONNECT SARL</h2><p class="text-xs text-slate-500">Bon de Décaissement</p></div>
-                    <div class="text-right"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800">${d.type}</span><p class="text-xs font-mono font-bold mt-1">${d.ref}</p></div>
-                </div>
-                <div class="bg-slate-50 p-4 rounded-2xl text-xs space-y-1.5">
-                    <p><span class="text-slate-500">Bénéficiaire :</span> <strong>${d.ben}</strong></p>
-                    <p><span class="text-slate-500">Motif :</span> <strong>${d.motif}</strong></p>
-                </div>
-                <div class="p-4 rounded-2xl bg-slate-900 text-white flex justify-between items-center">
-                    <div><p class="text-[11px] uppercase text-slate-400">Montant Décaissé</p><p class="text-xs text-cyan-300 font-mono">${Math.round(d.amount * db.cdfRate).toLocaleString('fr-FR')} FC</p></div>
-                    <span class="text-2xl font-extrabold text-rose-400">$${d.amount.toFixed(2)}</span>
-                </div>
-            `;
-            document.getElementById('receipt-modal').classList.remove('hidden');
-        }
+    // -----------------------------------------------------------------------
+    // NEWSLETTER & NOTIFICATIONS
+    // -----------------------------------------------------------------------
+    function handleNewsletter(e) {
+      e.preventDefault();
+      document.getElementById("newsletter-email").value = "";
+      showToast("Inscription confirmée à la lettre d'information WorldConnect Inc. !");
+    }
 
-        function recalc() {
-            db.cdfRate = Number(document.getElementById('cfg-cdf').value || 2850);
-            db.tva = Number(document.getElementById('cfg-tva').value || 16);
-            db.reservePct = Number(document.getElementById('cfg-res').value || 10);
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-message").textContent = msg;
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+      }, 3500);
+    }
 
-            let totalCA = 0, totalPaid = 0, totalDue = 0;
-            document.getElementById('invoices-tbody').innerHTML = db.invoices.map((inv, idx) => {
-                const ttc = (inv.qty * inv.pu) * (1 + db.tva / 100);
-                const paid = inv.status === 'Payée' ? ttc : (inv.status === 'Paiement Partiel' ? ttc * 0.5 : 0);
-                totalCA += ttc; totalPaid += paid; totalDue += Math.max(0, ttc - paid);
-                return `
-                    <tr class="hover:bg-slate-800/40">
-                        <td class="py-2.5 px-3 font-mono font-bold text-indigo-400">${inv.num}</td>
-                        <td class="py-2.5 px-3 font-bold text-white">${inv.client}</td>
-                        <td class="py-2.5 px-3 text-cyan-300 font-semibold">${inv.service}</td>
-                        <td class="py-2.5 px-3 text-slate-300">${inv.desc}</td>
-                        <td class="py-2.5 px-3 font-mono">$${ttc.toFixed(2)}</td>
-                        <td class="py-2.5 px-3 font-mono font-bold text-emerald-400">$${paid.toFixed(2)}</td>
-                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300">${inv.status}</span></td>
-                        <td class="py-2.5 px-3 text-right"><button onclick="openInvoiceReceipt(${idx})" class="bg-slate-800 hover:bg-indigo-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">Reçu</button></td>
-                    </tr>
-                `;
-            }).join('');
-
-            let salOut = 0, srvOut = 0;
-            db.disbursements.forEach(d => { if (d.type === 'Salaire & Paie') salOut += d.amount; else srvOut += d.amount; });
-
-            const filterType = document.getElementById('filter-dec-type').value;
-            document.getElementById('disbursements-tbody').innerHTML = db.disbursements
-                .filter(d => filterType === 'ALL' || d.type === filterType)
-                .map((d, idx) => `
-                    <tr class="hover:bg-slate-800/40">
-                        <td class="py-2.5 px-3 font-mono font-bold text-rose-400">${d.ref}</td>
-                        <td class="py-2.5 px-3 text-slate-300">${d.date}</td>
-                        <td class="py-2.5 px-3 font-bold text-cyan-300">${d.type}</td>
-                        <td class="py-2.5 px-3 font-bold text-white">${d.ben}</td>
-                        <td class="py-2.5 px-3 text-slate-300">${d.motif}</td>
-                        <td class="py-2.5 px-3 font-mono font-extrabold text-rose-400">$${d.amount.toFixed(2)}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-200">${Math.round(d.amount * db.cdfRate).toLocaleString('fr-FR')} FC</td>
-                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300">${d.status}</span></td>
-                        <td class="py-2.5 px-3 text-right"><button onclick="openDisbursementReceipt(${idx})" class="bg-slate-800 hover:bg-rose-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">Bon</button></td>
-                    </tr>
-                `).join('');
-
-            const grossNet = Math.max(0, totalPaid - salOut - srvOut);
-            const resAmt = grossNet * (db.reservePct / 100);
-            const distNet = Math.max(0, grossNet - resAmt);
-
-            document.getElementById('kpi-ca').textContent = '$' + totalCA.toLocaleString('en-US', { maximumFractionDigits: 0 });
-            document.getElementById('kpi-ca-fc').textContent = Math.round(totalCA * db.cdfRate).toLocaleString('fr-FR') + ' FC';
-            document.getElementById('kpi-paid').textContent = '$' + totalPaid.toLocaleString('en-US', { maximumFractionDigits: 0 });
-            document.getElementById('kpi-due').textContent = 'Créances: $' + totalDue.toLocaleString('en-US', { maximumFractionDigits: 0 });
-            document.getElementById('kpi-sal').textContent = '$' + salOut.toLocaleString('en-US', { maximumFractionDigits: 0 });
-            document.getElementById('kpi-srv').textContent = '$' + srvOut.toLocaleString('en-US', { maximumFractionDigits: 0 });
-            document.getElementById('kpi-res').textContent = '$' + resAmt.toLocaleString('en-US', { maximumFractionDigits: 0 });
-            document.getElementById('kpi-net').textContent = '$' + distNet.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('kpi-net-fc').textContent = Math.round(distNet * db.cdfRate).toLocaleString('fr-FR') + ' FC';
-
-            const totalPct = db.partners.reduce((s, p) => s + Number(p.pct || 0), 0);
-            document.getElementById('badge-pct-total').textContent = `Total Parts : ${totalPct}%`;
-
-            document.getElementById('partners-cards').innerHTML = db.partners.map((p, idx) => {
-                const share = distNet * (p.pct / 100);
-                return `
-                    <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3 text-xs">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <p class="font-extrabold text-sm text-white">${p.name}</p>
-                                <p class="text-[11px] text-slate-400">${p.role} • Base: $${Number(p.capital || 0).toLocaleString()}</p>
-                            </div>
-                            <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl px-2 py-1">
-                                <input type="number" value="${p.pct}" min="0" max="100" step="0.5" onchange="updatePartnerPct(${idx}, this.value)" class="w-12 bg-transparent text-right font-mono font-extrabold text-cyan-400 focus:outline-none">
-                                <span class="text-cyan-400 font-bold">%</span>
-                            </div>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
-                            <div>
-                                <span class="text-[10px] uppercase text-slate-400 block">Quote-part / Dividende Net</span>
-                                <span class="font-mono font-black text-emerald-400 text-sm">$${share.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                            </div>
-                            <select onchange="updatePartnerStatus(${idx}, this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-amber-300">
-                                <option value="Actif" ${p.contractStatus === 'Actif' ? 'selected' : ''}>Actif</option>
-                                <option value="En révision" ${p.contractStatus === 'En révision' ? 'selected' : ''}>En révision</option>
-                                <option value="Suspendu" ${p.contractStatus === 'Suspendu' ? 'selected' : ''}>Suspendu</option>
-                            </select>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <span class="text-[11px] font-mono text-slate-400">Réf : <strong class="text-slate-200">${p.contractRef}</strong></span>
-                            <button onclick="openContractEditor(${idx})" class="bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                                <i class="ph-bold ph-file-text"></i> Contrat Word / PDF & Envoyer
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            saveDB();
-        }
-
-        function exportAllExcel() {
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.invoices), 'Facturation');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.disbursements), 'Decaissements');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db.partners), 'Contrats_Universels');
-            XLSX.writeFile(wb, 'WorldConnect_Dashboard_Executif_Complet.xlsx');
-        }
-
-        window.onload = recalc;
-    </script>
+    window.addEventListener("DOMContentLoaded", () => {
+      renderServicesGrid(null);
+      renderSavedInquiries();
+    });
+  </script>
 </body>
 </html>
